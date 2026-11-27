@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA | Smart Search & AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #fff;
+  color: #29213c;
+}
+
+header {
+  padding: 22px 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #eee8f7;
+}
+
+.logo {
+  font-size: 28px;
+  font-weight: bold;
+  color: #7139c9;
+  letter-spacing: 2px;
+}
+
+.hero {
+  text-align: center;
+  padding: 80px 20px 40px;
+}
+
+h1 {
+  font-size: 40px;
+}
+
+h1 span {
+  color: #7139c9;
+}
+
+.subtitle {
+  color: #777;
+  font-size: 17px;
+  margin-bottom: 35px;
+}
+
+.search {
+  max-width: 650px;
+  margin: auto;
+  display: flex;
+  border: 2px solid #e5d9f8;
+  border-radius: 40px;
+  padding: 7px;
+  box-shadow: 0 5px 25px #7139c91a;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 13px;
+  font-size: 16px;
+}
+
+button {
+  background: #7139c9;
+  color: white;
+  border: none;
+  border-radius: 30px;
+  padding: 13px 24px;
+  cursor: pointer;
+}
+
+.assistant {
+  max-width: 650px;
+  margin: 35px auto;
+  padding: 30px;
+  background: #faf7ff;
+  border: 1px solid #eee5fb;
+  border-radius: 20px;
+}
+
+.assistant h2 {
+  color: #7139c9;
+}
+
+.assistant input {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #ddd0f2;
+  border-radius: 12px;
+  margin: 12px 0;
+  font-size: 15px;
+}
+
+#answer {
+  color: #665b78;
+  line-height: 1.8;
+}
+
+footer {
+  text-align: center;
+  padding: 35px;
+  color: #999;
+}
+
+@media(max-width:600px) {
+  h1 { font-size: 30px; }
+  .assistant { margin: 25px 15px; }
+}
+</style>
+</head>        
+<body>
+
+<header>
+  <div class="logo">NEXORA</div>
+  <div>Smart Search & AI</div>
+</header>
+
+<section class="hero">
+
+  <h1>اكتشف العالم مع <span>NEXORA</span></h1>
+
+  <p class="subtitle">
+    عالم من المعرفة والذكاء في مكان واحد
+  </p>
+
+  <form class="search" id="searchForm">
+    <input
+      type="search"
+      id="searchInput"
+      placeholder="ابحث عن أي شيء..."
+      required
+    >
+    <button type="submit">بحث</button>
+  </form>
+
+</section>
+
+<section class="assistant">
+
+  <h2>✦ مساعد NEXORA الذكي</h2>
+
+  <p>
+    اسأل، اكتشف، وتعلم. مساعدك الذكي في طريق المعرفة.
+  </p>
+
+  <input
+    type="text"
+    id="question"
+    placeholder="اكتب سؤالك هنا..."
+  >
+
+  <button onclick="askAssistant()">
+    إرسال السؤال
+  </button>
+
+  <p id="answer">
+    أهلاً بك في NEXORA!
+  </p>
+
+</section>
+
+<footer>
+  © 2026 NEXORA - All Rights Reserved
+</footer>
+
+<script>
+
+document.getElementById("searchForm")
+.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const query = document.getElementById("searchInput").value.trim();
+
+  if (query) {
+    window.open(
+      "https://www.google.com/search?q=" + encodeURIComponent(query),
+      "_blank"
+    );
+  }
+});
+
+function askAssistant() {
+  const question = document.getElementById("question").value.trim();
+
+  if (!question) {
+    document.getElementById("answer").textContent =
+      "اكتب سؤالك أولاً.";
+    return;
+  }
+
+  document.getElementById("answer").textContent =
+    "سيتم ربط المساعد الذكي بخدمة الذكاء الاصطناعي قريباً.";
+}
+
+</script>
+
+</body>
+</html>
