@@ -174,20 +174,34 @@ footer {
 </footer>
 
 <script>
-
+// NEXORA Internal Search
 document.getElementById("searchForm")
 .addEventListener("submit", function(event) {
+
   event.preventDefault();
 
   const query = document.getElementById("searchInput").value.trim();
+  const answer = document.getElementById("answer");
 
-  if (query) {
-    window.open(
-      "https://www.google.com/search?q=" + encodeURIComponent(query),
-      "_blank"
-    );
+  if (!query) {
+    answer.textContent = "اكتبي كلمة البحث أولاً.";
+    return;
   }
+
+  answer.textContent =
+    "استقبلت NEXORA طلب البحث: " + query +
+    ". سيتم إضافة مصادر نتائج البحث قريباً.";
+
 });
+
+  
+
+  
+ 
+  
+  
+  
+
 
 function askAssistant() {
   const question = document.getElementById("question").value.trim();
