@@ -219,7 +219,7 @@ function askAssistant() {
 
 const SUPABASE_URL = https://zzktoyvfvlulizbkxeeo.supabase.co/rest/v1/
 const SUPABASE_KEY =sb_publishable_eufksYdxKj8Brl1i1pcO7w_6fX8GxKz 
-
+https://zzktoyvfvlulizbkxeeo.supabase.co/functions/v1/nexora-search
 // حفظ عمليات البحث في قاعدة بيانات NEXORA
 document.getElementById("searchForm")
 .addEventListener("submit", async function(event) {
@@ -229,8 +229,18 @@ document.getElementById("searchForm")
   if (!query) return;
 
   try {
-    const response = await fetch(
-      SUPABASE_URL + "/rest/v1/search_queries",
+const response = await fetch(NEXORA_FUNCTION_URL, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "apikey": SUPABASE_KEY,
+    "Authorization": "Bearer " + SUPABASE_KEY
+  },
+  body: JSON.stringify({
+    query: query
+  })
+});
+    SUPABASE_URL + "/rest/v1/search_queries",
       {
         method: "POST",
         headers: {
