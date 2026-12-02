@@ -221,10 +221,95 @@ const SUPABASE_URL = https://zzktoyvfvlulizbkxeeo.supabase.co/rest/v1/
 const SUPABASE_KEY =sb_publishable_eufksYdxKj8Brl1i1pcO7w_6fX8GxKz 
 https://zzktoyvfvlulizbkxeeo.supabase.co/functions/v1/nexora-search
 // حفظ عمليات البحث في قاعدة بيانات NEXORA
-searchForm.addEventListener("submit", async function(event) {
-  event.preventDefault();
+  
+const nexoraForm = document.getElementById("searchForm");
+const nexoraInput = document.getElementById("searchInput");
+const nexoraOutput = document.getElementById("answer");
 
-  const query = searchInput.value.trim();
+if (!nexoraForm  !nexoraInput  !nexoraOutput) {
+  console.error("NEXORA: لم يتم العثور على عناصر البحث أو النتائج.");
+} else {
+  nexoraForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const query = nexoraInput.value.trim();
+    if (!query) return;
+
+    nexoraOutput.textContent = "جاري البحث في نيكسورا...";
+
+    try {
+      const response = await fetch(NEXORA_FUNCTION_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY
+        },
+        body: JSON.stringify({ query: query })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "فشل البحث");
+      }
+
+      let results = data.results  data.data?.results  [];
+
+      if (!Array.isArray(results)) results = [];
+
+      if (results.length === 0 && (data.title || data.content)) {
+        results = [data];
+      }
+
+      nexoraOutput.textContent = "";
+
+      if (results.length === 0) {
+        nexoraOutput.textContent = "لا توجد نتائج مطابقة.";
+        return;
+      }
+
+      results.forEach(function(item) {
+        const card = document.createElement("div");
+        card.className = "result-item";
+
+        const title = document.createElement("h3");
+        const link = document.createElement("a");
+
+        link.textContent = item.title || "نتيجة البحث";
+
+        if (item.url) {
+          link.href = item.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
+
+        title.appendChild(link);
+
+        const content = document.createElement("p");
+        content.textContent = item.content || "";
+
+        card.appendChild(title);
+        card.appendChild(content);
+        nexoraOutput.appendChild(card);
+      });
+
+    } catch (error) {
+      console.error("NEXORA search error:", error);
+      nexoraOutput.textContent = "حدث خطأ أثناء البحث.";
+    }
+  });
+}
+
+
+
+
+
+
+
+
+
+
   if (!query) return;
 
   answerBox.textContent = "جاري البحث في نيكسورا...";
