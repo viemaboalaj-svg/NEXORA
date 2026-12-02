@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -79,6 +80,49 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#searchResults {
+  max-width: 750px;
+  margin: 20px auto;
+  padding: 0 15px;
+}
+
+.result-item {
+  background: #faf7ff;
+  border: 1px solid #eee5fb;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 15px 0;
+  text-align: right;
+}
+
+.result-item h3 {
+  margin-top: 0;
+}
+
+.result-item a {
+  color: #7139c9;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.result-item p {
+  color: #665b78;
+  line-height: 1.8;
+}
+
+.search-summary {
+  color: #665b78;
+  line-height: 1.8;
+  background: #faf7ff;
+  padding: 15px;
+  border-radius: 12px;
+}
+
 .assistant {
   max-width: 650px;
   margin: 35px auto;
@@ -113,11 +157,25 @@ footer {
 }
 
 @media(max-width:600px) {
-  h1 { font-size: 30px; }
-  .assistant { margin: 25px 15px; }
+  h1 {
+    font-size: 30px;
+  }
+
+  .assistant {
+    margin: 25px 15px;
+  }
+
+  .search {
+    max-width: 100%;
+  }
+
+  .search button {
+    padding: 12px 17px;
+  }
 }
 </style>
-</head>        
+</head>
+
 <body>
 
 <header>
@@ -134,16 +192,27 @@ footer {
   </p>
 
   <form class="search" id="searchForm">
+
     <input
       type="search"
       id="searchInput"
       placeholder="ابحث عن أي شيء..."
       required
     >
-    <button type="submit">بحث</button>
+
+    <button type="submit" id="searchButton">
+      بحث
+    </button>
+
   </form>
 
 </section>
+
+<!-- Search Results -->
+
+<section id="searchResults"></section>
+
+<!-- AI Assistant -->
 
 <section class="assistant">
 
@@ -174,255 +243,58 @@ footer {
 </footer>
 
 <script>
-// NEXORA Internal Search
-document.getElementById("searchForm")
-.addEventListener("submit", function(event) {
 
-  event.preventDefault();
+// =====================================
+// NEXORA - SUPABASE CONFIGURATION
+// =====================================
 
-  const query = document.getElementById("searchInput").value.trim();
-  const answer = document.getElementById("answer");
+const SUPABASE_URL =
+  "https://zzktoyvfvlulizbkxeeo.supabase.co/rest/v1/";
 
-  if (!query) {
-    answer.textContent = "اكتبي كلمة البحث أولاً.";
-    return;
-  }
+const SUPABASE_KEY =
+  "sb_publishable_eufksYdxKj8Brl1i1pcO7w_6fX8GxKz";
 
-  answer.textContent =
-    "استقبلت NEXORA طلب البحث: " + query +
-    ". سيتم إضافة مصادر نتائج البحث قريباً.";
-
-});
-
-  
-
-  
- 
-  
-  
-  
+const NEXORA_FUNCTION_URL =
+  "https://zzktoyvfvlulizbkxeeo.supabase.co/functions/v1/nexora-search";
 
 
-function askAssistant() {
-  const question = document.getElementById("question").value.trim();
+// =====================================
+// NEXORA - SEARCH ENGINE
+// =====================================
 
-  if (!question) {
-    document.getElementById("answer").textContent =
-      "اكتب سؤالك أولاً.";
-    return;
-  }
+const nexoraForm =
+  document.getElementById("searchForm");
 
-  document.getElementById("answer").textContent =
-    "سيتم ربط المساعد الذكي بخدمة الذكاء الاصطناعي قريباً.";
-}
-// NEXORA - Supabase Connection
+const nexoraInput =
+  document.getElementById("searchInput");
 
-const SUPABASE_URL = https://zzktoyvfvlulizbkxeeo.supabase.co/rest/v1/
-const SUPABASE_KEY =sb_publishable_eufksYdxKj8Brl1i1pcO7w_6fX8GxKz 
-https://zzktoyvfvlulizbkxeeo.supabase.co/functions/v1/nexora-search
-// حفظ عمليات البحث في قاعدة بيانات NEXORA
-  
-const nexoraForm = document.getElementById("searchForm");
-const nexoraInput = document.getElementById("searchInput");
-const nexoraOutput = document.getElementById("answer");
+const nexoraOutput =
+  document.getElementById("searchResults");
 
-if (!nexoraForm  !nexoraInput  !nexoraOutput) {
-  console.error("NEXORA: لم يتم العثور على عناصر البحث أو النتائج.");
-} else {
-  nexoraForm.addEventListener("submit", async function(event) {
-    event.preventDefault();
-
-    const query = nexoraInput.value.trim();
-    if (!query) return;
-
-    nexoraOutput.textContent = "جاري البحث في نيكسورا...";
-
-    try {
-      const response = await fetch(NEXORA_FUNCTION_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY,
-          "Authorization": "Bearer " + SUPABASE_KEY
-        },
-        body: JSON.stringify({ query: query })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "فشل البحث");
-      }
-
-      let results = data.results  data.data?.results  [];
-
-      if (!Array.isArray(results)) results = [];
-
-      if (results.length === 0 && (data.title || data.content)) {
-        results = [data];
-      }
-
-      nexoraOutput.textContent = "";
-
-      if (results.length === 0) {
-        nexoraOutput.textContent = "لا توجد نتائج مطابقة.";
-        return;
-      }
-
-      results.forEach(function(item) {
-        const card = document.createElement("div");
-        card.className = "result-item";
-
-        const title = document.createElement("h3");
-        const link = document.createElement("a");
-
-        link.textContent = item.title || "نتيجة البحث";
-
-        if (item.url) {
-          link.href = item.url;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-        }
-
-        title.appendChild(link);
-
-        const content = document.createElement("p");
-        content.textContent = item.content || "";
-
-        card.appendChild(title);
-        card.appendChild(content);
-        nexoraOutput.appendChild(card);
-      });
-
-    } catch (error) {
-      console.error("NEXORA search error:", error);
-      nexoraOutput.textContent = "حدث خطأ أثناء البحث.";
-    }
-  });
-}
+const searchButton =
+  document.getElementById("searchButton");
 
 
+// =====================================
+// SAVE SEARCH QUERY
+// =====================================
 
-
-
-
-
-
-
-
-  if (!query) return;
-
-  answerBox.textContent = "جاري البحث في نيكسورا...";
+async function saveSearch(query) {
 
   try {
-    const response = await fetch(NEXORA_FUNCTION_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + SUPABASE_KEY
-      },
-      body: JSON.stringify({
-        query: query
-      })
-    });
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "فشل البحث");
-    }
-
-    const results = data.results  data.data?.results  [];
-
-    answerBox.textContent = "";
-
-    if (!Array.isArray(results) || results.length === 0) {
-      answerBox.textContent = "لا توجد نتائج مطابقة.";
-      return;
-    }
-
-    results.forEach(function(item) {
-      const card = document.createElement("div");
-      card.className = "result-item";
-
-      const title = document.createElement("h3");
-      const link = document.createElement("a");
-
-      link.textContent = item.title || "نتيجة البحث";
-      link.href = item.url || "#";
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-
-      title.appendChild(link);
-
-      const content = document.createElement("p");
-      content.textContent = item.content || "";
-
-      card.appendChild(title);
-      card.appendChild(content);
-
-      answerBox.appendChild(card);
-    });
-
-  } catch (error) {
-    console.error("NEXORA search error:", error);
-    answerBox.textContent = "حدث خطأ أثناء البحث. حاول مرة أخرى.";
-  }
-});
-
-
-
-  if (!query) return;
-
-  try {
-const response = await fetch(NEXORA_FUNCTION_URL, {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "apikey": SUPABASE_KEY,
-    "Authorization": "Bearer " + SUPABASE_KEY
-  },
-  body: JSON.stringify({
-    query: query
-  })
-});
-const data = await response.json();
-const results = data.results || [];
-const answerBox = document.getElementById("answer");
-
-answerBox.textContent = "";
-
-if (results.length === 0) {
-  answerBox.textContent = "لا توجد نتائج حالياً";
-} else {
-  results.forEach(item => {
-    const card = document.createElement("div");
-    const title = document.createElement("h3");
-    const content = document.createElement("p");
-    const link = document.createElement("a");
-
-    title.textContent = item.title || "نتيجة البحث";
-    content.textContent = item.content || "";
-    link.textContent = "فتح المصدر";
-    link.href = item.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-
-    card.append(title, content, link);
-    answerBox.appendChild(card);
-  });
-}
-    
-    SUPABASE_URL + "/rest/v1/search_queries",
+    const response = await fetch(
+      SUPABASE_URL + "search_queries",
       {
         method: "POST",
+
         headers: {
           "Content-Type": "application/json",
           "apikey": SUPABASE_KEY,
           "Authorization": "Bearer " + SUPABASE_KEY,
           "Prefer": "return=minimal"
         },
+
         body: JSON.stringify({
           query: query
         })
@@ -430,15 +302,256 @@ if (results.length === 0) {
     );
 
     if (!response.ok) {
-      console.error("Supabase Error:", await response.text());
+      console.error(
+        "NEXORA Save Error:",
+        await response.text()
+      );
     } else {
       console.log("NEXORA: Search saved successfully!");
     }
 
   } catch (error) {
-    console.error("Connection Error:", error);
+
+    console.error("NEXORA Save Error:", error);
+
   }
-});
+
+}
+
+
+// =====================================
+// DISPLAY SEARCH RESULTS
+// =====================================
+
+function displayResults(results) {
+
+  nexoraOutput.textContent = "";
+
+  if (!Array.isArray(results) || results.length === 0) {
+
+    nexoraOutput.textContent =
+      "لم نجد نتائج مطابقة لبحثك.";
+
+    return;
+  }
+
+  const heading = document.createElement("h2");
+
+  heading.textContent = "نتائج البحث";
+
+  nexoraOutput.appendChild(heading);
+
+
+  results.forEach(function(item) {
+
+    const card = document.createElement("div");
+
+    card.className = "result-item";
+
+
+    const title = document.createElement("h3");
+
+    if (item.url) {
+
+      const link = document.createElement("a");
+
+      link.textContent = item.title || "نتيجة البحث";
+
+      link.href = item.url;
+
+      link.target = "_blank";
+
+      link.rel = "noopener noreferrer";
+
+      title.appendChild(link);
+
+    } else {
+
+      title.textContent = item.title || "نتيجة البحث";
+
+    }
+
+
+    const content = document.createElement("p");
+
+    content.textContent = item.content || "";
+
+
+    card.appendChild(title);
+
+    card.appendChild(content);
+
+    nexoraOutput.appendChild(card);
+
+  });
+
+}
+
+
+// =====================================
+// SEARCH REQUEST
+// =====================================
+
+if (nexoraForm && nexoraInput && nexoraOutput) {
+
+  nexoraForm.addEventListener(
+    "submit",
+    async function(event) {
+
+      event.preventDefault();
+
+      const query = nexoraInput.value.trim();
+
+      if (!query) {
+
+        nexoraOutput.textContent =
+          "اكتبي كلمة البحث أولاً.";
+
+        return;
+      }
+
+      searchButton.disabled = true;
+
+      searchButton.textContent = "جاري البحث...";
+
+      nexoraOutput.textContent =
+        "جاري البحث في NEXORA...";
+
+
+      try {
+
+        const response = await fetch(
+          NEXORA_FUNCTION_URL,
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": SUPABASE_KEY,
+              "Authorization": "Bearer " + SUPABASE_KEY
+            },
+
+            body: JSON.stringify({
+              query: query
+            })
+          }
+        );
+
+
+        const data = await response.json();
+
+
+        if (!response.ok) {
+
+          throw new Error(
+            data.error || data.message || "فشل البحث"
+          );
+
+        }
+
+
+        let results =
+          data.results ||
+          data.data?.results ||
+          [];
+
+
+        if (!Array.isArray(results)) {
+          results = [];
+        }
+
+
+        if (
+          results.length === 0 &&
+          (data.title || data.content)
+        ) {
+
+          results = [data];
+
+        }
+
+
+        if (data.answer) {
+
+          const summary = document.createElement("div");
+
+          summary.className = "search-summary";
+
+          summary.textContent = data.answer;
+
+          nexoraOutput.textContent = "";
+
+          nexoraOutput.appendChild(summary);
+
+        }
+
+
+        displayResults(results);
+
+
+        // Save search in Supabase
+
+        await saveSearch(query);
+
+
+      } catch (error) {
+
+        console.error(
+          "NEXORA Search Error:",
+          error
+        );
+
+        nexoraOutput.textContent =
+          "حدث خطأ أثناء البحث. يرجى المحاولة مرة أخرى.";
+
+      } finally {
+
+        searchButton.disabled = false;
+
+        searchButton.textContent = "بحث";
+
+      }
+
+    }
+  );
+
+} else {
+
+  console.error(
+    "NEXORA: Search elements not found."
+  );
+
+}
+
+
+// =====================================
+// NEXORA - AI ASSISTANT
+// =====================================
+
+function askAssistant() {
+
+  const question =
+    document.getElementById("question").value.trim();
+
+  const answer =
+    document.getElementById("answer");
+
+
+  if (!question) {
+
+    answer.textContent =
+      "اكتب سؤالك أولاً.";
+
+    return;
+
+  }
+
+
+  answer.textContent =
+    "تم استقبال سؤالك. سيتم ربط المساعد الذكي بخدمة الذكاء الاصطناعي قريباً.";
+
+}
+
 </script>
 
 </body>
