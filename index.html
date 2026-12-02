@@ -221,10 +221,72 @@ const SUPABASE_URL = https://zzktoyvfvlulizbkxeeo.supabase.co/rest/v1/
 const SUPABASE_KEY =sb_publishable_eufksYdxKj8Brl1i1pcO7w_6fX8GxKz 
 https://zzktoyvfvlulizbkxeeo.supabase.co/functions/v1/nexora-search
 // حفظ عمليات البحث في قاعدة بيانات NEXORA
-document.getElementById("searchForm")
-.addEventListener("submit", async function(event) {
+searchForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
 
-  const query = document.getElementById("searchInput").value.trim();
+  const query = searchInput.value.trim();
+  if (!query) return;
+
+  answerBox.textContent = "جاري البحث في نيكسورا...";
+
+  try {
+    const response = await fetch(NEXORA_FUNCTION_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY
+      },
+      body: JSON.stringify({
+        query: query
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "فشل البحث");
+    }
+
+    const results = data.results  data.data?.results  [];
+
+    answerBox.textContent = "";
+
+    if (!Array.isArray(results) || results.length === 0) {
+      answerBox.textContent = "لا توجد نتائج مطابقة.";
+      return;
+    }
+
+    results.forEach(function(item) {
+      const card = document.createElement("div");
+      card.className = "result-item";
+
+      const title = document.createElement("h3");
+      const link = document.createElement("a");
+
+      link.textContent = item.title || "نتيجة البحث";
+      link.href = item.url || "#";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+
+      title.appendChild(link);
+
+      const content = document.createElement("p");
+      content.textContent = item.content || "";
+
+      card.appendChild(title);
+      card.appendChild(content);
+
+      answerBox.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("NEXORA search error:", error);
+    answerBox.textContent = "حدث خطأ أثناء البحث. حاول مرة أخرى.";
+  }
+});
+
+
 
   if (!query) return;
 
