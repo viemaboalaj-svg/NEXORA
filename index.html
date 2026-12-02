@@ -240,6 +240,33 @@ const response = await fetch(NEXORA_FUNCTION_URL, {
     query: query
   })
 });
+const data = await response.json();
+const results = data.results || [];
+const answerBox = document.getElementById("answer");
+
+answerBox.textContent = "";
+
+if (results.length === 0) {
+  answerBox.textContent = "لا توجد نتائج حالياً";
+} else {
+  results.forEach(item => {
+    const card = document.createElement("div");
+    const title = document.createElement("h3");
+    const content = document.createElement("p");
+    const link = document.createElement("a");
+
+    title.textContent = item.title || "نتيجة البحث";
+    content.textContent = item.content || "";
+    link.textContent = "فتح المصدر";
+    link.href = item.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    card.append(title, content, link);
+    answerBox.appendChild(card);
+  });
+}
+    
     SUPABASE_URL + "/rest/v1/search_queries",
       {
         method: "POST",
