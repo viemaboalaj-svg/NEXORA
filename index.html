@@ -320,114 +320,195 @@ async function saveSearch(query) {
 // DISPLAY SEARCH RESULTS
 // =====================================
 
+
 function displayResults(results, answerText) {
   nexoraOutput.textContent = "";
 
-  // عرض الملخص
-  if (answerText) {
-    const summary = document.createElement("div");
-    summary.className = "search-summary";
-    summary.textContent = answerText;
-    nexoraOutput.appendChild(summary);
+  // تنسيق العناوين
+  function createSectionTitle(title, subtitle) {
+    const section = document.createElement("div");
+    section.className = "nexora-section-heading";
+
+    const heading = document.createElement("h2");
+    heading.textContent = title;
+
+    const description = document.createElement("p");
+    description.textContent = subtitle;
+
+    section.append(heading, description);
+    return section;
   }
 
-  // التحقق من النتائج
+  // بطاقة الملخص
+  if (answerText) {
+    const summaryCard = document.createElement("div");
+    summaryCard.className = "nexora-summary-card";
+
+    const label = document.createElement("div");
+    label.className = "nexora-card-label";
+    label.textContent = "✦ ملخص الإجابة";
+
+    const summary = document.createElement("p");
+    summary.className = "search-summary";
+    summary.textContent = answerText;
+
+    summaryCard.append(label, summary);
+    nexoraOutput.appendChild(summaryCard);
+  }
+
   if (!Array.isArray(results) || results.length === 0) {
     const message = document.createElement("p");
-    message.textContent = answerText
-      ? "لم نجد نتائج إضافية."
-      : "لم نجد نتائج مطابقة لبحثك.";
-
+    message.textContent = "لم نجد مصادر مناسبة لهذا البحث.";
     nexoraOutput.appendChild(message);
     return;
   }
 
-  // قسم المراجع والمصادر
-  const referencesHeading = document.createElement("h2");
-  referencesHeading.textContent = "المراجع والمصادر";
-  nexoraOutput.appendChild(referencesHeading);
-
-  const referencesList = document.createElement("ul");
-  referencesList.className = "references-list";
-
-  results.forEach(function(item) {
-    if (!item.url) return;
+  // تنظيف الروابط والتحقق منها
+  const validResults = results.filter(function(item) {
+    if (!item.url) return false;
 
     try {
       const url = new URL(item.url);
-
-      if (url.protocol !== "https:" && url.protocol !== "http:") {
-        return;
-      }
-
-      const reference = document.createElement("li");
-
-      const referenceLink = document.createElement("a");
-      referenceLink.href = url.href;
-      referenceLink.textContent =
-        item.title || url.hostname.replace(/^www\./, "");
-
-      referenceLink.target = "_blank";
-      referenceLink.rel = "noopener noreferrer";
-
-      reference.appendChild(referenceLink);
-      referencesList.appendChild(reference);
-
-    } catch (error) {
-      console.warn("Invalid reference URL:", item.url);
+      return url.protocol === "https:" || url.protocol === "http:";
+    } catch {
+      return false;
     }
   });
 
-  if (referencesList.children.length > 0) {
-    nexoraOutput.appendChild(referencesList);
+  if (validResults.length === 0) {
+    const message = document.createElement("p");
+    message.textContent = "لم نجد روابط مصادر صالحة.";
+    nexoraOutput.appendChild(message);
+    return;
   }
 
-  // عنوان نتائج البحث
-  const heading = document.createElement("h2");
-  heading.textContent = "تفاصيل نتائج البحث";
-  nexoraOutput.appendChild(heading);
+  // قسم المصادر
+  nexoraOutput.appendChild(
+    createSectionTitle(
+      "المراجع والمصادر",
+      "المواقع والمقالات التي عثر عليها محرك البحث"
+    )
+  );
 
-  // عرض النتائج
-  results.forEach(function(item) {
+  const referencesContainer = document.createElement("div");
+  referencesContainer.className = "nexora-references";
+
+  validResults.forEach(function(item, index) {
+    const url = new URL(item.url);
+    const domain = url.hostname.replace(/^www\./, "");
+
+    const card = document.createElement("article");
+    card.className = "nexora-reference-card";
+
+    // رأس البطاقة
+    const top = document.createElement("div");
+    top.className = "nexora-reference-top";
+
+    const number = document.createElement("span");
+    number.className = "nexora-reference-number";
+    number.textContent = String(index + 1).padStart(2, "0");
+
+    const site = document.createElement("div");
+    site.className = "nexora-reference-site";
+
+    const favicon = document.createElement("img");
+    favicon.className = "nexora-favicon";
+    favicon.src =
+      "https://www.google.com/s2/favicons?domain=" +
+      encodeURIComponent(domain) +
+      "&sz=64";
+    favicon.alt = "";
+    favicon.loading = "lazy";
+
+    const domainName = document.createElement("span");
+    domainName.textContent = domain;
+
+    site.append(favicon, domainName);
+    top.append(number, site);
+
+    // عنوان المقال
+    const title = document.createElement("h3");
+    title.className = "nexora-reference-title";
+    title.textContent = item.title || "مصدر بحث";
+
+    // مقتطف المحتوى
+    const description = document.createElement("p");
+    description.className = "nexora-reference-description";
+    description.textContent =
+      item.content || "لا يتوفر وصف إضافي لهذا المصدر.";
+
+    // درجة الصلة
+    const relevance = document.createElement("div");
+    relevance.className = "nexora-relevance";
+
+    const relevanceLabel = document.createElement("span");
+    relevanceLabel.textContent = "درجة الصلة بالبحث";
+
+    const score = document.createElement("strong");
+    const scoreValue = Math.max(
+      0,
+      Math.min(100, Math.round((item.score || 0) * 100))
+    );
+    score.textContent = scoreValue + "%";
+
+    relevance.append(relevanceLabel, score);
+
+    // رابط المصدر
+    const link = document.createElement("a");
+    link.className = "nexora-reference-link";
+    link.href = url.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "قراءة المصدر";
+
+    const arrow = document.createElement("span");
+    arrow.textContent = " ↗";
+    link.appendChild(arrow);
+
+    card.append(
+      top,
+      title,
+      description,
+      relevance,
+      link
+    );
+
+    referencesContainer.appendChild(card);
+  });
+
+  nexoraOutput.appendChild(referencesContainer);
+
+  // قسم النتائج الإضافية
+  const extraHeading = createSectionTitle(
+    "تفاصيل نتائج البحث",
+    "مقتطفات إضافية من الصفحات التي عثرنا عليها"
+  );
+
+  nexoraOutput.appendChild(extraHeading);
+
+  validResults.forEach(function(item) {
     const card = document.createElement("div");
     card.className = "result-item";
 
     const title = document.createElement("h3");
     title.textContent = item.title || "نتيجة بحث";
-    card.appendChild(title);
-
-    if (item.url) {
-      try {
-        const domain = new URL(item.url).hostname.replace(/^www\./, "");
-
-        const source = document.createElement("div");
-        source.className = "result-source";
-        source.textContent = "المصدر: " + domain;
-        card.appendChild(source);
-      } catch (error) {
-        console.warn("Invalid result URL:", item.url);
-      }
-    }
 
     const content = document.createElement("p");
     content.className = "result-description";
-    content.textContent = item.content || "لا يتوفر وصف لهذه النتيجة.";
-    card.appendChild(content);
+    content.textContent =
+      item.content || "لا يتوفر وصف لهذه النتيجة.";
 
-    if (item.url) {
-      const link = document.createElement("a");
-      link.className = "result-link";
-      link.textContent = "زيارة المصدر ↗";
-      link.href = item.url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      card.appendChild(link);
-    }
+    const link = document.createElement("a");
+    link.className = "result-link";
+    link.href = item.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "زيارة المصدر ↗";
 
+    card.append(title, content, link);
     nexoraOutput.appendChild(card);
   });
 }
-
 
 // =====================================
 // SEARCH REQUEST
