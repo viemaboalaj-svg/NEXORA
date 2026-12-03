@@ -321,87 +321,73 @@ async function saveSearch(query) {
 // =====================================
 
 function displayResults(results, answerText) {
-
   nexoraOutput.textContent = "";
 
-  // DISPLAY AI SUMMARY
-
+  // عرض الملخص
   if (answerText) {
-
     const summary = document.createElement("div");
-
     summary.className = "search-summary";
-
     summary.textContent = answerText;
-
     nexoraOutput.appendChild(summary);
-
   }
 
-  // CHECK RESULTS
-
+  // التحقق من وجود نتائج
   if (!Array.isArray(results) || results.length === 0) {
-
     const message = document.createElement("p");
-
-    message.textContent =
-      answerText
-        ? "لم نجد نتائج إضافية."
-        : "لم نجد نتائج مطابقة لبحثك.";
+    message.textContent = answerText
+      ? "لم نجد نتائج إضافية."
+      : "لم نجد نتائج مطابقة لبحثك.";
 
     nexoraOutput.appendChild(message);
-
     return;
-
   }
 
   const heading = document.createElement("h2");
-
   heading.textContent = "نتائج البحث";
-
   nexoraOutput.appendChild(heading);
 
-
   results.forEach(function(item) {
-
     const card = document.createElement("div");
-
     card.className = "result-item";
 
+    // عنوان النتيجة
     const title = document.createElement("h3");
-
-    if (item.url) {
-
-      const link = document.createElement("a");
-
-      link.textContent = item.title || "نتيجة البحث";
-
-      link.href = item.url;
-
-      link.target = "_blank";
-
-      link.rel = "noopener noreferrer";
-
-      title.appendChild(link);
-
-    } else {
-
-      title.textContent = item.title || "نتيجة البحث";
-
-    }
-
-    const content = document.createElement("p");
-
-    content.textContent = item.content || "";
-
+    title.textContent = item.title || "نتيجة بحث";
     card.appendChild(title);
 
+    // استخراج اسم الموقع من الرابط
+    if (item.url) {
+      try {
+        const domain = new URL(item.url).hostname.replace(/^www\./, "");
+
+        const source = document.createElement("div");
+        source.className = "result-source";
+        source.textContent = "المصدر: " + domain;
+        card.appendChild(source);
+      } catch (error) {
+        console.warn("Invalid result URL:", item.url);
+      }
+    }
+
+    // وصف النتيجة
+    const content = document.createElement("p");
+    content.className = "result-description";
+    content.textContent = item.content || "لا يتوفر وصف لهذه النتيجة.";
     card.appendChild(content);
 
+    // رابط زيارة المصدر
+    if (item.url) {
+      const link = document.createElement("a");
+      link.className = "result-link";
+      link.textContent = "زيارة المصدر ↗";
+      link.href = item.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      card.appendChild(link);
+    }
+
     nexoraOutput.appendChild(card);
-
   });
-
 }
 
 
