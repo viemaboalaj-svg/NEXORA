@@ -121,6 +121,7 @@ button:disabled {
   background: #faf7ff;
   padding: 15px;
   border-radius: 12px;
+  margin-bottom: 20px;
 }
 
 .assistant {
@@ -208,11 +209,7 @@ footer {
 
 </section>
 
-<!-- Search Results -->
-
 <section id="searchResults"></section>
-
-<!-- AI Assistant -->
 
 <section class="assistant">
 
@@ -323,16 +320,39 @@ async function saveSearch(query) {
 // DISPLAY SEARCH RESULTS
 // =====================================
 
-function displayResults(results) {
+function displayResults(results, answerText) {
 
   nexoraOutput.textContent = "";
 
+  // DISPLAY AI SUMMARY
+
+  if (answerText) {
+
+    const summary = document.createElement("div");
+
+    summary.className = "search-summary";
+
+    summary.textContent = answerText;
+
+    nexoraOutput.appendChild(summary);
+
+  }
+
+  // CHECK RESULTS
+
   if (!Array.isArray(results) || results.length === 0) {
 
-    nexoraOutput.textContent =
-      "لم نجد نتائج مطابقة لبحثك.";
+    const message = document.createElement("p");
+
+    message.textContent =
+      answerText
+        ? "لم نجد نتائج إضافية."
+        : "لم نجد نتائج مطابقة لبحثك.";
+
+    nexoraOutput.appendChild(message);
 
     return;
+
   }
 
   const heading = document.createElement("h2");
@@ -347,7 +367,6 @@ function displayResults(results) {
     const card = document.createElement("div");
 
     card.className = "result-item";
-
 
     const title = document.createElement("h3");
 
@@ -371,11 +390,9 @@ function displayResults(results) {
 
     }
 
-
     const content = document.createElement("p");
 
     content.textContent = item.content || "";
-
 
     card.appendChild(title);
 
@@ -408,6 +425,7 @@ if (nexoraForm && nexoraInput && nexoraOutput) {
           "اكتبي كلمة البحث أولاً.";
 
         return;
+
       }
 
       searchButton.disabled = true;
@@ -416,7 +434,6 @@ if (nexoraForm && nexoraInput && nexoraOutput) {
 
       nexoraOutput.textContent =
         "جاري البحث في NEXORA...";
-
 
       try {
 
@@ -437,9 +454,7 @@ if (nexoraForm && nexoraInput && nexoraOutput) {
           }
         );
 
-
         const data = await response.json();
-
 
         if (!response.ok) {
 
@@ -449,17 +464,14 @@ if (nexoraForm && nexoraInput && nexoraOutput) {
 
         }
 
-
         let results =
           data.results ||
           data.data?.results ||
           [];
 
-
         if (!Array.isArray(results)) {
           results = [];
         }
-
 
         if (
           results.length === 0 &&
@@ -470,29 +482,13 @@ if (nexoraForm && nexoraInput && nexoraOutput) {
 
         }
 
+        // DISPLAY SUMMARY AND RESULTS TOGETHER
 
-        if (data.answer) {
+        displayResults(results, data.answer);
 
-          const summary = document.createElement("div");
-
-          summary.className = "search-summary";
-
-          summary.textContent = data.answer;
-
-          nexoraOutput.textContent = "";
-
-          nexoraOutput.appendChild(summary);
-
-        }
-
-
-        displayResults(results);
-
-
-        // Save search in Supabase
+        // SAVE SEARCH
 
         await saveSearch(query);
-
 
       } catch (error) {
 
@@ -536,7 +532,6 @@ function askAssistant() {
   const answer =
     document.getElementById("answer");
 
-
   if (!question) {
 
     answer.textContent =
@@ -545,7 +540,6 @@ function askAssistant() {
     return;
 
   }
-
 
   answer.textContent =
     "تم استقبال سؤالك. سيتم ربط المساعد الذكي بخدمة الذكاء الاصطناعي قريباً.";
