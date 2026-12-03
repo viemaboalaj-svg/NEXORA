@@ -331,7 +331,7 @@ function displayResults(results, answerText) {
     nexoraOutput.appendChild(summary);
   }
 
-  // التحقق من وجود نتائج
+  // التحقق من النتائج
   if (!Array.isArray(results) || results.length === 0) {
     const message = document.createElement("p");
     message.textContent = answerText
@@ -342,20 +342,60 @@ function displayResults(results, answerText) {
     return;
   }
 
+  // قسم المراجع والمصادر
+  const referencesHeading = document.createElement("h2");
+  referencesHeading.textContent = "المراجع والمصادر";
+  nexoraOutput.appendChild(referencesHeading);
+
+  const referencesList = document.createElement("ul");
+  referencesList.className = "references-list";
+
+  results.forEach(function(item) {
+    if (!item.url) return;
+
+    try {
+      const url = new URL(item.url);
+
+      if (url.protocol !== "https:" && url.protocol !== "http:") {
+        return;
+      }
+
+      const reference = document.createElement("li");
+
+      const referenceLink = document.createElement("a");
+      referenceLink.href = url.href;
+      referenceLink.textContent =
+        item.title || url.hostname.replace(/^www\./, "");
+
+      referenceLink.target = "_blank";
+      referenceLink.rel = "noopener noreferrer";
+
+      reference.appendChild(referenceLink);
+      referencesList.appendChild(reference);
+
+    } catch (error) {
+      console.warn("Invalid reference URL:", item.url);
+    }
+  });
+
+  if (referencesList.children.length > 0) {
+    nexoraOutput.appendChild(referencesList);
+  }
+
+  // عنوان نتائج البحث
   const heading = document.createElement("h2");
-  heading.textContent = "نتائج البحث";
+  heading.textContent = "تفاصيل نتائج البحث";
   nexoraOutput.appendChild(heading);
 
+  // عرض النتائج
   results.forEach(function(item) {
     const card = document.createElement("div");
     card.className = "result-item";
 
-    // عنوان النتيجة
     const title = document.createElement("h3");
     title.textContent = item.title || "نتيجة بحث";
     card.appendChild(title);
 
-    // استخراج اسم الموقع من الرابط
     if (item.url) {
       try {
         const domain = new URL(item.url).hostname.replace(/^www\./, "");
@@ -369,13 +409,11 @@ function displayResults(results, answerText) {
       }
     }
 
-    // وصف النتيجة
     const content = document.createElement("p");
     content.className = "result-description";
     content.textContent = item.content || "لا يتوفر وصف لهذه النتيجة.";
     card.appendChild(content);
 
-    // رابط زيارة المصدر
     if (item.url) {
       const link = document.createElement("a");
       link.className = "result-link";
