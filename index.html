@@ -324,7 +324,6 @@ async function saveSearch(query) {
 function displayResults(results, answerText) {
   nexoraOutput.textContent = "";
 
-  // تنسيق العناوين
   function createSectionTitle(title, subtitle) {
     const section = document.createElement("div");
     section.className = "nexora-section-heading";
@@ -337,6 +336,48 @@ function displayResults(results, answerText) {
 
     section.append(heading, description);
     return section;
+  }
+
+  // تحديد نوع المصدر
+  function getSourceType(domain) {
+    if (
+      /(^|\.)facebook\.com$|(^|\.)instagram\.com$|(^|\.)tiktok\.com$|(^|\.)x\.com$|(^|\.)twitter\.com$|(^|\.)youtube\.com$|(^|\.)reddit\.com$/.test(domain)
+    ) {
+      return {
+        type: "منصة اجتماعية",
+        needsCheck: true
+      };
+    }
+
+    if (
+      /(^|\.)gov(\.[a-z]{2,})?$|(^|\.)gov\.tr$|(^|\.)edu(\.[a-z]{2,})?$|(^|\.)edu\.tr$/.test(domain)
+    ) {
+      return {
+        type: "جهة رسمية أو تعليمية",
+        needsCheck: false
+      };
+    }
+
+    if (
+      /news|press|newspaper|media|daily|turkey|arabic|aljazeera|bbc|reuters|cnn/i.test(domain)
+    ) {
+      return {
+        type: "موقع إخباري أو إعلامي",
+        needsCheck: false
+      };
+    }
+
+    return {
+      type: "موقع إلكتروني",
+      needsCheck: false
+    };
+  }
+
+  // تصنيف درجة الصلة
+  function getRelevance(score) {
+    if (score >= 0.65) return "مرتبط مباشرة";
+    if (score >= 0.35) return "مرتبط جزئياً";
+    return "مصدر إضافي";
   }
 
   // بطاقة الملخص
@@ -363,17 +404,42 @@ function displayResults(results, answerText) {
     return;
   }
 
-  // تنظيف الروابط والتحقق منها
-  const validResults = results.filter(function(item) {
-    if (!item.url) return false;
+  // الاحتفاظ بجميع النتائج ذات الروابط الصالحة
+  const validResults = results
+    .filter(function(item) {
+      if (!item.url) return false;
 
-    try {
+      try {
+        const url = new URL(item.url);
+        return url.protocol === "https:" || url.protocol === "http:";
+      } catch {
+        return false;
+      }
+    })
+    .map(function(item, originalIndex) {
+      const score = Math.max(
+        0,
+        Math.min(1, Number(item.score) || 0)
+      );
+
       const url = new URL(item.url);
-      return url.protocol === "https:" || url.protocol === "http:";
-    } catch {
-      return false;
-    }
-  });
+      const domain = url.hostname.replace(/^www\./, "");
+      const source = getSourceType(domain);
+
+      return {
+        ...item,
+        score,
+        domain,
+        relevance: getRelevance(score),
+        sourceType: source.type,
+        needsCheck: source.needsCheck,
+        originalIndex
+      };
+    })
+    .sort(function(a, b) {
+      return b.score - a.score ||
+        a.originalIndex - b.originalIndex;
+    });
 
   if (validResults.length === 0) {
     const message = document.createElement("p");
@@ -386,7 +452,7 @@ function displayResults(results, answerText) {
   nexoraOutput.appendChild(
     createSectionTitle(
       "المراجع والمصادر",
-      "المواقع والمقالات التي عثر عليها محرك البحث"
+      "مصنفة حسب درجة ارتباطها بموضوع البحث"
     )
   );
 
@@ -395,7 +461,6 @@ function displayResults(results, answerText) {
 
   validResults.forEach(function(item, index) {
     const url = new URL(item.url);
-    const domain = url.hostname.replace(/^www\./, "");
 
     const card = document.createElement("article");
     card.className = "nexora-reference-card";
@@ -415,13 +480,13 @@ function displayResults(results, answerText) {
     favicon.className = "nexora-favicon";
     favicon.src =
       "https://www.google.com/s2/favicons?domain=" +
-      encodeURIComponent(domain) +
+      encodeURIComponent(item.domain) +
       "&sz=64";
     favicon.alt = "";
     favicon.loading = "lazy";
 
     const domainName = document.createElement("span");
-    domainName.textContent = domain;
+    domainName.textContent = item.domain;
 
     site.append(favicon, domainName);
     top.append(number, site);
@@ -430,6 +495,27 @@ function displayResults(results, answerText) {
     const title = document.createElement("h3");
     title.className = "nexora-reference-title";
     title.textContent = item.title || "مصدر بحث";
+
+    // نوع المصدر ودرجة الارتباط
+    const classification = document.createElement("div");
+    classification.className = "nexora-source-classification";
+
+    const relevanceTag = document.createElement("span");
+    relevanceTag.className = "nexora-source-label";
+    relevanceTag.textContent = item.relevance;
+
+    const typeTag = document.createElement("span");
+    typeTag.className = "nexora-source-label";
+    typeTag.textContent = item.sourceType;
+
+    classification.append(relevanceTag, typeTag);
+
+    if (item.needsCheck) {
+      const warning = document.createElement("span");
+      warning.className = "nexora-source-label";
+      warning.textContent = "⚠ يحتاج تحققاً";
+      classification.appendChild(warning);
+    }
 
     // مقتطف المحتوى
     const description = document.createElement("p");
@@ -445,11 +531,7 @@ function displayResults(results, answerText) {
     relevanceLabel.textContent = "درجة الصلة بالبحث";
 
     const score = document.createElement("strong");
-    const scoreValue = Math.max(
-      0,
-      Math.min(100, Math.round((item.score || 0) * 100))
-    );
-    score.textContent = scoreValue + "%";
+    score.textContent = Math.round(item.score * 100) + "%";
 
     relevance.append(relevanceLabel, score);
 
@@ -459,15 +541,12 @@ function displayResults(results, answerText) {
     link.href = url.href;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    link.textContent = "قراءة المصدر";
-
-    const arrow = document.createElement("span");
-    arrow.textContent = " ↗";
-    link.appendChild(arrow);
+    link.textContent = "قراءة المصدر ↗";
 
     card.append(
       top,
       title,
+      classification,
       description,
       relevance,
       link
@@ -479,12 +558,12 @@ function displayResults(results, answerText) {
   nexoraOutput.appendChild(referencesContainer);
 
   // قسم النتائج الإضافية
-  const extraHeading = createSectionTitle(
-    "تفاصيل نتائج البحث",
-    "مقتطفات إضافية من الصفحات التي عثرنا عليها"
+  nexoraOutput.appendChild(
+    createSectionTitle(
+      "تفاصيل نتائج البحث",
+      "جميع المقتطفات الإضافية من الصفحات التي عثرنا عليها"
+    )
   );
-
-  nexoraOutput.appendChild(extraHeading);
 
   validResults.forEach(function(item) {
     const card = document.createElement("div");
