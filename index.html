@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -145,9 +146,102 @@ button:disabled {
   font-size: 15px;
 }
 
-#answer {
-  color: #665b78;
+/* NEXORA continuous chat */
+.chat-window {
+  background: #fff;
+  border: 1px solid #eee5fb;
+  border-radius: 16px;
+  padding: 18px;
+  margin: 20px 0;
+  min-height: 180px;
+  max-height: 480px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chat-message {
+  max-width: 88%;
+  padding: 12px 16px;
+  border-radius: 16px;
   line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-message.user {
+  align-self: flex-start;
+  background: #7139c9;
+  color: #fff;
+  border-bottom-right-radius: 5px;
+}
+
+.chat-message.assistant {
+  align-self: flex-end;
+  background: #f1eafb;
+  color: #493568;
+  border-bottom-left-radius: 5px;
+}
+
+.chat-message.status {
+  align-self: flex-end;
+  background: #faf7ff;
+  color: #777;
+  font-size: 13px;
+}
+
+.chat-form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #ddd0f2;
+  border-radius: 12px;
+  font-size: 15px;
+  outline: none;
+}
+
+.chat-form input:focus {
+  border-color: #7139c9;
+}
+
+.chat-form button {
+  white-space: nowrap;
+}
+
+.chat-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 10px;
+}
+
+.chat-clear {
+  background: transparent;
+  color: #7139c9;
+  border: 1px solid #ddd0f2;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+@media(max-width:600px) {
+  .chat-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .chat-form button {
+    width: 100%;
+  }
+
+  .chat-message {
+    max-width: 96%;
+  }
 }
 
 footer {
@@ -212,25 +306,50 @@ footer {
 
 <section class="assistant">
 
-  <h2>✦ مساعد NEXORA الذكي</h2>
+  <h2>✦ محادثة NEXORA الذكية</h2>
 
   <p>
-    اسأل، اكتشف، وتعلم. مساعدك الذكي في طريق المعرفة.
+    تحدث مع NEXORA واسأل عن أي شيء. يمكنك متابعة الحديث ضمن المحادثة نفسها.
   </p>
 
-  <input
-    type="text"
-    id="question"
-    placeholder="اكتب سؤالك هنا..."
+  <div
+    id="chatWindow"
+    class="chat-window"
+    role="log"
+    aria-live="polite"
+    aria-label="محادثة NEXORA"
   >
+    <div class="chat-message assistant">
+      أهلاً بك في NEXORA! كيف يمكنني مساعدتك اليوم؟
+    </div>
+  </div>
 
-  <button onclick="askAssistant()">
-    إرسال السؤال
-  </button>
+  <form id="chatForm" class="chat-form">
 
-  <p id="answer">
-    أهلاً بك في NEXORA!
-  </p>
+    <input
+      type="text"
+      id="question"
+      placeholder="اكتب رسالتك هنا..."
+      autocomplete="off"
+      maxlength="10000"
+      required
+    >
+
+    <button type="submit" id="chatSendButton">
+      إرسال
+    </button>
+
+  </form>
+
+  <div class="chat-actions">
+    <button
+      type="button"
+      id="clearChatButton"
+      class="chat-clear"
+    >
+      محادثة جديدة
+    </button>
+  </div>
 
 </section>
 
@@ -258,17 +377,10 @@ const NEXORA_FUNCTION_URL =
 // NEXORA - SEARCH ENGINE
 // =====================================
 
-const nexoraForm =
-  document.getElementById("searchForm");
-
-const nexoraInput =
-  document.getElementById("searchInput");
-
-const nexoraOutput =
-  document.getElementById("searchResults");
-
-const searchButton =
-  document.getElementById("searchButton");
+const nexoraForm = document.getElementById("searchForm");
+const nexoraInput = document.getElementById("searchInput");
+const nexoraOutput = document.getElementById("searchResults");
+const searchButton = document.getElementById("searchButton");
 
 
 // =====================================
@@ -276,21 +388,17 @@ const searchButton =
 // =====================================
 
 async function saveSearch(query) {
-
   try {
-
     const response = await fetch(
       SUPABASE_URL + "search_queries",
       {
         method: "POST",
-
         headers: {
           "Content-Type": "application/json",
           "apikey": SUPABASE_KEY,
           "Authorization": "Bearer " + SUPABASE_KEY,
           "Prefer": "return=minimal"
         },
-
         body: JSON.stringify({
           query: query
         })
@@ -307,18 +415,14 @@ async function saveSearch(query) {
     }
 
   } catch (error) {
-
     console.error("NEXORA Save Error:", error);
-
   }
-
 }
 
 
 // =====================================
 // DISPLAY SEARCH RESULTS
 // =====================================
-
 
 function displayResults(results, answerText) {
   nexoraOutput.textContent = "";
@@ -337,7 +441,6 @@ function displayResults(results, answerText) {
     return section;
   }
 
-  // تحديد نوع المصدر
   function getSourceType(domain) {
     if (
       /(^|\.)facebook\.com$|(^|\.)instagram\.com$|(^|\.)tiktok\.com$|(^|\.)x\.com$|(^|\.)twitter\.com$|(^|\.)youtube\.com$|(^|\.)reddit\.com$/.test(domain)
@@ -372,14 +475,12 @@ function displayResults(results, answerText) {
     };
   }
 
-  // تصنيف درجة الصلة
   function getRelevance(score) {
     if (score >= 0.65) return "مرتبط مباشرة";
     if (score >= 0.35) return "مرتبط جزئياً";
     return "مصدر إضافي";
   }
 
-  // بطاقة الملخص
   if (answerText) {
     const summaryCard = document.createElement("div");
     summaryCard.className = "nexora-summary-card";
@@ -403,7 +504,6 @@ function displayResults(results, answerText) {
     return;
   }
 
-  // الاحتفاظ بجميع النتائج ذات الروابط الصالحة
   const validResults = results
     .filter(function(item) {
       if (!item.url) return false;
@@ -447,7 +547,6 @@ function displayResults(results, answerText) {
     return;
   }
 
-  // قسم المصادر
   nexoraOutput.appendChild(
     createSectionTitle(
       "المراجع والمصادر",
@@ -464,7 +563,6 @@ function displayResults(results, answerText) {
     const card = document.createElement("article");
     card.className = "nexora-reference-card";
 
-    // رأس البطاقة
     const top = document.createElement("div");
     top.className = "nexora-reference-top";
 
@@ -490,12 +588,10 @@ function displayResults(results, answerText) {
     site.append(favicon, domainName);
     top.append(number, site);
 
-    // عنوان المقال
     const title = document.createElement("h3");
     title.className = "nexora-reference-title";
     title.textContent = item.title || "مصدر بحث";
 
-    // نوع المصدر ودرجة الارتباط
     const classification = document.createElement("div");
     classification.className = "nexora-source-classification";
 
@@ -516,13 +612,11 @@ function displayResults(results, answerText) {
       classification.appendChild(warning);
     }
 
-    // مقتطف المحتوى
     const description = document.createElement("p");
     description.className = "nexora-reference-description";
     description.textContent =
       item.content || "لا يتوفر وصف إضافي لهذا المصدر.";
 
-    // درجة الصلة
     const relevance = document.createElement("div");
     relevance.className = "nexora-relevance";
 
@@ -534,7 +628,6 @@ function displayResults(results, answerText) {
 
     relevance.append(relevanceLabel, score);
 
-    // رابط المصدر
     const link = document.createElement("a");
     link.className = "nexora-reference-link";
     link.href = url.href;
@@ -556,7 +649,6 @@ function displayResults(results, answerText) {
 
   nexoraOutput.appendChild(referencesContainer);
 
-  // قسم النتائج الإضافية
   nexoraOutput.appendChild(
     createSectionTitle(
       "تفاصيل نتائج البحث",
@@ -588,6 +680,7 @@ function displayResults(results, answerText) {
   });
 }
 
+
 // =====================================
 // SEARCH REQUEST
 // =====================================
@@ -603,34 +696,27 @@ if (nexoraForm && nexoraInput && nexoraOutput) {
       const query = nexoraInput.value.trim();
 
       if (!query) {
-
         nexoraOutput.textContent =
           "اكتبي كلمة البحث أولاً.";
-
         return;
-
       }
 
       searchButton.disabled = true;
-
       searchButton.textContent = "جاري البحث...";
 
       nexoraOutput.textContent =
         "جاري البحث في NEXORA...";
 
       try {
-
         const response = await fetch(
           NEXORA_FUNCTION_URL,
           {
             method: "POST",
-
             headers: {
               "Content-Type": "application/json",
               "apikey": SUPABASE_KEY,
               "Authorization": "Bearer " + SUPABASE_KEY
             },
-
             body: JSON.stringify({
               query: query
             })
@@ -640,11 +726,9 @@ if (nexoraForm && nexoraInput && nexoraOutput) {
         const data = await response.json();
 
         if (!response.ok) {
-
           throw new Error(
             data.error || data.message || "فشل البحث"
           );
-
         }
 
         let results =
@@ -660,94 +744,97 @@ if (nexoraForm && nexoraInput && nexoraOutput) {
           results.length === 0 &&
           (data.title || data.content)
         ) {
-
           results = [data];
-
         }
 
-        // DISPLAY SUMMARY AND RESULTS TOGETHER
-
         displayResults(results, data.answer);
-
-        // SAVE SEARCH
 
         await saveSearch(query);
 
       } catch (error) {
-
-        console.error(
-          "NEXORA Search Error:",
-          error
-        );
+        console.error("NEXORA Search Error:", error);
 
         nexoraOutput.textContent =
           "حدث خطأ أثناء البحث. يرجى المحاولة مرة أخرى.";
 
       } finally {
-
         searchButton.disabled = false;
-
         searchButton.textContent = "بحث";
-
       }
 
     }
   );
 
 } else {
-
-  console.error(
-    "NEXORA: Search elements not found."
-  );
-
+  console.error("NEXORA: Search elements not found.");
 }
 
 
 // =====================================
-// NEXORA - AI ASSISTANT
+// NEXORA - CONTINUOUS AI CHAT
 // =====================================
 
+const NEXORA_AI_URL =
+  "https://zzktoyvfvlulizbkxeeo.supabase.co/functions/v1/nexora-ai";
+
+const chatForm = document.getElementById("chatForm");
+const questionInput = document.getElementById("question");
+const chatWindow = document.getElementById("chatWindow");
+const chatSendButton = document.getElementById("chatSendButton");
+const clearChatButton = document.getElementById("clearChatButton");
+
+let conversationHistory = [];
+
+function addChatMessage(text, role) {
+  const messageElement = document.createElement("div");
+  messageElement.className = "chat-message " + role;
+  messageElement.textContent = text;
+
+  chatWindow.appendChild(messageElement);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+
+  return messageElement;
+}
+
+function setChatBusy(isBusy) {
+  chatSendButton.disabled = isBusy;
+  questionInput.disabled = isBusy;
+  chatSendButton.textContent =
+    isBusy ? "جاري التفكير..." : "إرسال";
+}
+
 async function askAssistant() {
-
-  const questionInput =
-    document.getElementById("question");
-
-  const answer =
-    document.getElementById("answer");
-
   const question = questionInput.value.trim();
 
-  const button = document.querySelector(
-    ".assistant button"
-  );
-
-  if (!question) {
-    answer.textContent = "اكتبي سؤالك أولاً.";
+  if (!question || chatSendButton.disabled) {
     return;
   }
 
-  if (button) {
-    button.disabled = true;
-    button.textContent = "جاري التفكير...";
-  }
+  const previousHistory = conversationHistory.slice();
 
-  answer.textContent = "NEXORA AI يفكر الآن...";
+  addChatMessage(question, "user");
+
+  questionInput.value = "";
+  setChatBusy(true);
+
+  const waitingMessage = addChatMessage(
+    "NEXORA يفكر الآن...",
+    "status"
+  );
 
   try {
-    const response = await fetch(
-      "https://zzktoyvfvlulizbkxeeo.supabase.co/functions/v1/nexora-ai",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY,
-          "Authorization": "Bearer " + SUPABASE_KEY
-        },
-        body: JSON.stringify({
-          message: question
-        })
-      }
-    );
+    const response = await fetch(NEXORA_AI_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY
+      },
+      body: JSON.stringify({
+        message: question,
+        history: previousHistory
+      })
+    });
 
     const data = await response.json();
 
@@ -757,22 +844,50 @@ async function askAssistant() {
       );
     }
 
-    answer.textContent = data.answer || "لم تصل إجابة من المساعد.";
+    waitingMessage.remove();
+
+    const answerText =
+      data.answer || "لم تصل إجابة من المساعد.";
+
+    addChatMessage(answerText, "assistant");
+
+    conversationHistory.push(
+      { role: "user", text: question },
+      { role: "model", text: answerText }
+    );
 
   } catch (error) {
     console.error("NEXORA AI Error:", error);
 
-    answer.textContent =
-      "عذراً، حدث خطأ أثناء الاتصال بالمساعد الذكي. حاولي مرة أخرى.";
+    waitingMessage.remove();
+
+    addChatMessage(
+      "عذراً، حدث خطأ أثناء الاتصال بالمساعد الذكي. يمكنك المحاولة مرة أخرى.",
+      "status"
+    );
 
   } finally {
-    if (button) {
-      button.disabled = false;
-      button.textContent = "إرسال السؤال";
-    }
+    setChatBusy(false);
+    questionInput.focus();
   }
-
 }
+
+chatForm.addEventListener("submit", function(event) {
+  event.preventDefault();
+  askAssistant();
+});
+
+clearChatButton.addEventListener("click", function() {
+  conversationHistory = [];
+  chatWindow.textContent = "";
+
+  addChatMessage(
+    "بدأنا محادثة جديدة! كيف يمكنني مساعدتك؟",
+    "assistant"
+  );
+
+  questionInput.focus();
+});
 
 </script>
 
