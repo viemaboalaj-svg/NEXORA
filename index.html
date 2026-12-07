@@ -1,878 +1,221 @@
+from pathlib import Path
 
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEXORA | Smart Search & AI</title>
+src = Path("/mnt/data/نص ملصق.txt").read_text(encoding="utf-8")
 
-<style>
-* {
-  box-sizing: border-box;
+old_section_start = ' <section class="assistant">'
+old_section_end = '\n</section>\n\n<footer>'
+start = src.find(old_section_start)
+end = src.find(old_section_end, start)
+if start < 0 or end < 0:
+    raise ValueError("لم أتمكن من تحديد قسم المساعد في الملف الأصلي.")
+
+new_section = ''' <section class="assistant-launcher" id="assistantLauncher">
+  <button type="button" class="assistant-entry" id="openAssistantButton">
+    <span class="assistant-entry-icon" aria-hidden="true">✦</span>
+    <span class="assistant-entry-copy">
+      <strong>NEXORA AI</strong>
+      <small>مساعدك الذكي — ابدأ محادثة جديدة</small>
+    </span>
+    <span class="assistant-entry-arrow" aria-hidden="true">←</span>
+  </button>
+ </section>
+
+ <section class="nexora-chat-page" id="nexoraChatPage" hidden>
+  <aside class="chat-sidebar">
+    <div class="sidebar-brand">NEXORA <span>AI</span></div>
+    <button type="button" id="sidebarNewChat" class="new-chat-button">＋ محادثة جديدة</button>
+    <div class="sidebar-caption">مساحة المحادثة</div>
+    <div class="sidebar-note">يمكنك متابعة الحديث هنا، أو بدء محادثة جديدة في أي وقت.</div>
+    <button type="button" id="backHomeButton" class="back-home-button">← العودة إلى الصفحة الرئيسية</button>
+  </aside>
+
+  <div class="chat-main">
+    <div class="chat-topbar">
+      <button type="button" id="mobileBackButton" class="mobile-back-button" aria-label="العودة">←</button>
+      <div>
+        <strong>NEXORA AI</strong>
+        <small>مساعدك الذكي</small>
+      </div>
+      <span class="online-indicator">● متصل</span>
+    </div>
+
+    <div id="chatWindow" class="chat-window" role="log" aria-live="polite" aria-label="محادثة NEXORA">
+      <div class="welcome-panel" id="chatWelcome">
+        <div class="welcome-mark">✦</div>
+        <h2>أهلاً بك في NEXORA</h2>
+        <p>ما الذي ترغب في معرفته اليوم؟</p>
+      </div>
+    </div>
+
+    <div class="chat-composer-wrap">
+      <form id="chatForm" class="chat-form">
+        <input type="text" id="question" placeholder="اسأل NEXORA أي شيء..." autocomplete="off" maxlength="10000" required>
+        <button type="submit" id="chatSendButton" aria-label="إرسال الرسالة">➤</button>
+      </form>
+      <p class="chat-disclaimer">قد يخطئ NEXORA أحياناً. تحقّق من المعلومات المهمة.</p>
+    </div>
+  </div>
+ </section>
+'''
+src = src[:start] + new_section + src[end + len('\n</section>'):]
+
+css = r'''
+/* NEXORA AI dedicated chat experience */
+.assistant-launcher {
+  max-width: 720px;
+  margin: 28px auto 70px;
+  padding: 0 18px;
 }
+.assistant-entry {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  border: 1px solid #e8def7;
+  border-radius: 20px;
+  background: linear-gradient(115deg, #fff 0%, #faf7ff 100%);
+  color: #302342;
+  text-align: right;
+  box-shadow: 0 10px 32px #7139c914;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.assistant-entry:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px #7139c921;
+}
+.assistant-entry-icon {
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 17px;
+  color: white;
+  font-size: 29px;
+  background: linear-gradient(145deg, #8b5add, #6130b2);
+}
+.assistant-entry-copy { display: grid; gap: 5px; flex: 1; }
+.assistant-entry-copy strong { color: #7139c9; font-size: 18px; }
+.assistant-entry-copy small { color: #766b84; font-size: 14px; font-weight: normal; }
+.assistant-entry-arrow { font-size: 23px; color: #7139c9; }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
+.nexora-chat-page {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
   background: #fff;
   color: #29213c;
 }
-
-header {
-  padding: 22px 8%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #eee8f7;
-}
-
-.logo {
-  font-size: 28px;
-  font-weight: bold;
-  color: #7139c9;
-  letter-spacing: 2px;
-}
-
-.hero {
-  text-align: center;
-  padding: 80px 20px 40px;
-}
-
-h1 {
-  font-size: 40px;
-}
-
-h1 span {
-  color: #7139c9;
-}
-
-.subtitle {
-  color: #777;
-  font-size: 17px;
-  margin-bottom: 35px;
-}
-
-.search {
-  max-width: 650px;
-  margin: auto;
-  display: flex;
-  border: 2px solid #e5d9f8;
-  border-radius: 40px;
-  padding: 7px;
-  box-shadow: 0 5px 25px #7139c91a;
-}
-
-.search input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  outline: none;
-  padding: 13px;
-  font-size: 16px;
-}
-
-button {
-  background: #7139c9;
-  color: white;
-  border: none;
-  border-radius: 30px;
-  padding: 13px 24px;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-#searchResults {
-  max-width: 750px;
-  margin: 20px auto;
-  padding: 0 15px;
-}
-
-.result-item {
-  background: #faf7ff;
-  border: 1px solid #eee5fb;
-  border-radius: 14px;
-  padding: 18px;
-  margin: 15px 0;
-  text-align: right;
-}
-
-.result-item h3 {
-  margin-top: 0;
-}
-
-.result-item a {
-  color: #7139c9;
-  text-decoration: none;
-  font-weight: bold;
-}
-
-.result-item p {
-  color: #665b78;
-  line-height: 1.8;
-}
-
-.search-summary {
-  color: #665b78;
-  line-height: 1.8;
-  background: #faf7ff;
-  padding: 15px;
-  border-radius: 12px;
-  margin-bottom: 20px;
-}
-
-.assistant {
-  max-width: 650px;
-  margin: 35px auto;
-  padding: 30px;
-  background: #faf7ff;
-  border: 1px solid #eee5fb;
-  border-radius: 20px;
-}
-
-.assistant h2 {
-  color: #7139c9;
-}
-
-.assistant input {
-  width: 100%;
-  padding: 15px;
-  border: 1px solid #ddd0f2;
-  border-radius: 12px;
-  margin: 12px 0;
-  font-size: 15px;
-}
-
-/* NEXORA continuous chat */
-.chat-window {
-  background: #fff;
-  border: 1px solid #eee5fb;
-  border-radius: 16px;
-  padding: 18px;
-  margin: 20px 0;
-  min-height: 180px;
-  max-height: 480px;
-  overflow-y: auto;
+.nexora-chat-page[hidden] { display: none !important; }
+.chat-sidebar {
+  width: 270px;
+  flex: 0 0 270px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  padding: 24px 17px;
+  background: #faf8fd;
+  border-left: 1px solid #eee8f7;
 }
-
-.chat-message {
-  max-width: 88%;
-  padding: 12px 16px;
-  border-radius: 16px;
-  line-height: 1.8;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.chat-message.user {
-  align-self: flex-start;
-  background: #7139c9;
-  color: #fff;
-  border-bottom-right-radius: 5px;
-}
-
-.chat-message.assistant {
-  align-self: flex-end;
-  background: #f1eafb;
-  color: #493568;
-  border-bottom-left-radius: 5px;
-}
-
-.chat-message.status {
-  align-self: flex-end;
-  background: #faf7ff;
-  color: #777;
-  font-size: 13px;
-}
-
-.chat-form {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.chat-form input {
-  flex: 1;
-  min-width: 0;
-  padding: 15px;
-  border: 1px solid #ddd0f2;
+.sidebar-brand { color: #7139c9; font-size: 22px; font-weight: 800; letter-spacing: 1.5px; margin: 2px 8px 28px; }
+.sidebar-brand span { color: #9b7bd0; font-size: 13px; letter-spacing: 1px; }
+.new-chat-button {
+  width: 100%;
+  border: 1px solid #e4d8f5;
+  background: white;
+  color: #6034a6;
   border-radius: 12px;
-  font-size: 15px;
-  outline: none;
+  padding: 13px;
+  text-align: right;
 }
-
-.chat-form input:focus {
-  border-color: #7139c9;
-}
-
-.chat-form button {
-  white-space: nowrap;
-}
-
-.chat-actions {
-  display: flex;
-  justify-content: flex-start;
-  margin-top: 10px;
-}
-
-.chat-clear {
+.sidebar-caption { margin: 28px 8px 9px; color: #8b8098; font-size: 12px; font-weight: bold; }
+.sidebar-note { margin: 0 8px; color: #8b8295; font-size: 13px; line-height: 1.8; }
+.back-home-button {
+  margin-top: auto;
   background: transparent;
-  color: #7139c9;
-  border: 1px solid #ddd0f2;
-  padding: 8px 14px;
-  font-size: 13px;
+  color: #6d5b82;
+  border: 1px solid #e8e1ef;
+  border-radius: 11px;
+  padding: 11px;
+  text-align: right;
 }
-
-@media(max-width:600px) {
-  .chat-form {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .chat-form button {
-    width: 100%;
-  }
-
-  .chat-message {
-    max-width: 96%;
-  }
+.chat-main { min-width: 0; flex: 1; display: flex; flex-direction: column; position: relative; }
+.chat-topbar {
+  height: 72px;
+  flex: 0 0 72px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 0 30px;
+  border-bottom: 1px solid #f0edf4;
 }
-
-footer {
-  text-align: center;
-  padding: 35px;
-  color: #999;
+.chat-topbar > div { display: grid; gap: 3px; }
+.chat-topbar strong { color: #493568; font-size: 15px; }
+.chat-topbar small { color: #968ca1; font-size: 12px; }
+.online-indicator { margin-right: auto; color: #398b66; font-size: 12px; }
+.mobile-back-button { display: none; background: transparent; color: #7139c9; padding: 8px; }
+.nexora-chat-page .chat-window {
+  width: 100%;
+  max-width: 900px;
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  margin: 0 auto;
+  padding: 35px 34px 25px;
+  border: 0;
+  border-radius: 0;
+  overflow-y: auto;
+  gap: 22px;
 }
-
-@media(max-width:600px) {
-  h1 {
-    font-size: 30px;
-  }
-
-  .assistant {
-    margin: 25px 15px;
-  }
-
-  .search {
-    max-width: 100%;
-  }
-
-  .search button {
-    padding: 12px 17px;
-  }
+.nexora-chat-page .chat-message {
+  max-width: min(78%, 720px);
+  padding: 14px 18px;
+  border-radius: 18px;
+  font-size: 15px;
 }
-</style>
-</head>
-
-<body>
-
-<header>
-  <div class="logo">NEXORA</div>
-  <div>Smart Search & AI</div>
-</header>
-
-<section class="hero">
-
-  <h1>اكتشف العالم مع <span>NEXORA</span></h1>
-
-  <p class="subtitle">
-    عالم من المعرفة والذكاء في مكان واحد
-  </p>
-
-  <form class="search" id="searchForm">
-
-    <input
-      type="search"
-      id="searchInput"
-      placeholder="ابحث عن أي شيء..."
-      required
-    >
-
-    <button type="submit" id="searchButton">
-      بحث
-    </button>
-
-  </form>
-
-</section>
-
-<section id="searchResults"></section>
-
-<section class="assistant">
-
-  <h2>✦ محادثة NEXORA الذكية</h2>
-
-  <p>
-    تحدث مع NEXORA واسأل عن أي شيء. يمكنك متابعة الحديث ضمن المحادثة نفسها.
-  </p>
-
-  <div
-    id="chatWindow"
-    class="chat-window"
-    role="log"
-    aria-live="polite"
-    aria-label="محادثة NEXORA"
-  >
-    <div class="chat-message assistant">
-      أهلاً بك في NEXORA! كيف يمكنني مساعدتك اليوم؟
-    </div>
-  </div>
-
-  <form id="chatForm" class="chat-form">
-
-    <input
-      type="text"
-      id="question"
-      placeholder="اكتب رسالتك هنا..."
-      autocomplete="off"
-      maxlength="10000"
-      required
-    >
-
-    <button type="submit" id="chatSendButton">
-      إرسال
-    </button>
-
-  </form>
-
-  <div class="chat-actions">
-    <button
-      type="button"
-      id="clearChatButton"
-      class="chat-clear"
-    >
-      محادثة جديدة
-    </button>
-  </div>
-
-</section>
-
-<footer>
-  © 2026 NEXORA - All Rights Reserved
-</footer>
-
-<script>
-
-// =====================================
-// NEXORA - SUPABASE CONFIGURATION
-// =====================================
-
-const SUPABASE_URL =
-  "https://zzktoyvfvlulizbkxeeo.supabase.co/rest/v1/";
-
-const SUPABASE_KEY =
-  "sb_publishable_eufksYdxKj8Brl1i1pcO7w_6fX8GxKz";
-
-const NEXORA_FUNCTION_URL =
-  "https://zzktoyvfvlulizbkxeeo.supabase.co/functions/v1/nexora-search";
-
-
-// =====================================
-// NEXORA - SEARCH ENGINE
-// =====================================
-
-const nexoraForm = document.getElementById("searchForm");
-const nexoraInput = document.getElementById("searchInput");
-const nexoraOutput = document.getElementById("searchResults");
-const searchButton = document.getElementById("searchButton");
-
-
-// =====================================
-// SAVE SEARCH QUERY
-// =====================================
-
-async function saveSearch(query) {
-  try {
-    const response = await fetch(
-      SUPABASE_URL + "search_queries",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY,
-          "Authorization": "Bearer " + SUPABASE_KEY,
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify({
-          query: query
-        })
-      }
-    );
-
-    if (!response.ok) {
-      console.error(
-        "NEXORA Save Error:",
-        await response.text()
-      );
-    } else {
-      console.log("NEXORA: Search saved successfully!");
-    }
-
-  } catch (error) {
-    console.error("NEXORA Save Error:", error);
-  }
+.nexora-chat-page .chat-message.user { background: #7139c9; border-bottom-right-radius: 5px; }
+.nexora-chat-page .chat-message.assistant { background: #f6f2fb; color: #493568; border-bottom-left-radius: 5px; }
+.nexora-chat-page .chat-message.status { background: transparent; color: #897b9b; }
+.welcome-panel { margin: auto; text-align: center; padding: 25px 15px; }
+.welcome-mark {
+  width: 62px; height: 62px; display: grid; place-items: center; margin: 0 auto 18px;
+  border-radius: 21px; background: #f1eafb; color: #7139c9; font-size: 34px;
 }
-
-
-// =====================================
-// DISPLAY SEARCH RESULTS
-// =====================================
-
-function displayResults(results, answerText) {
-  nexoraOutput.textContent = "";
-
-  function createSectionTitle(title, subtitle) {
-    const section = document.createElement("div");
-    section.className = "nexora-section-heading";
-
-    const heading = document.createElement("h2");
-    heading.textContent = title;
-
-    const description = document.createElement("p");
-    description.textContent = subtitle;
-
-    section.append(heading, description);
-    return section;
-  }
-
-  function getSourceType(domain) {
-    if (
-      /(^|\.)facebook\.com$|(^|\.)instagram\.com$|(^|\.)tiktok\.com$|(^|\.)x\.com$|(^|\.)twitter\.com$|(^|\.)youtube\.com$|(^|\.)reddit\.com$/.test(domain)
-    ) {
-      return {
-        type: "منصة اجتماعية",
-        needsCheck: true
-      };
-    }
-
-    if (
-      /(^|\.)gov(\.[a-z]{2,})?$|(^|\.)gov\.tr$|(^|\.)edu(\.[a-z]{2,})?$|(^|\.)edu\.tr$/.test(domain)
-    ) {
-      return {
-        type: "جهة رسمية أو تعليمية",
-        needsCheck: false
-      };
-    }
-
-    if (
-      /news|press|newspaper|media|daily|turkey|arabic|aljazeera|bbc|reuters|cnn/i.test(domain)
-    ) {
-      return {
-        type: "موقع إخباري أو إعلامي",
-        needsCheck: false
-      };
-    }
-
-    return {
-      type: "موقع إلكتروني",
-      needsCheck: false
-    };
-  }
-
-  function getRelevance(score) {
-    if (score >= 0.65) return "مرتبط مباشرة";
-    if (score >= 0.35) return "مرتبط جزئياً";
-    return "مصدر إضافي";
-  }
-
-  if (answerText) {
-    const summaryCard = document.createElement("div");
-    summaryCard.className = "nexora-summary-card";
-
-    const label = document.createElement("div");
-    label.className = "nexora-card-label";
-    label.textContent = "✦ ملخص الإجابة";
-
-    const summary = document.createElement("p");
-    summary.className = "search-summary";
-    summary.textContent = answerText;
-
-    summaryCard.append(label, summary);
-    nexoraOutput.appendChild(summaryCard);
-  }
-
-  if (!Array.isArray(results) || results.length === 0) {
-    const message = document.createElement("p");
-    message.textContent = "لم نجد مصادر مناسبة لهذا البحث.";
-    nexoraOutput.appendChild(message);
-    return;
-  }
-
-  const validResults = results
-    .filter(function(item) {
-      if (!item.url) return false;
-
-      try {
-        const url = new URL(item.url);
-        return url.protocol === "https:" || url.protocol === "http:";
-      } catch {
-        return false;
-      }
-    })
-    .map(function(item, originalIndex) {
-      const score = Math.max(
-        0,
-        Math.min(1, Number(item.score) || 0)
-      );
-
-      const url = new URL(item.url);
-      const domain = url.hostname.replace(/^www\./, "");
-      const source = getSourceType(domain);
-
-      return {
-        ...item,
-        score,
-        domain,
-        relevance: getRelevance(score),
-        sourceType: source.type,
-        needsCheck: source.needsCheck,
-        originalIndex
-      };
-    })
-    .sort(function(a, b) {
-      return b.score - a.score ||
-        a.originalIndex - b.originalIndex;
-    });
-
-  if (validResults.length === 0) {
-    const message = document.createElement("p");
-    message.textContent = "لم نجد روابط مصادر صالحة.";
-    nexoraOutput.appendChild(message);
-    return;
-  }
-
-  nexoraOutput.appendChild(
-    createSectionTitle(
-      "المراجع والمصادر",
-      "مصنفة حسب درجة ارتباطها بموضوع البحث"
-    )
-  );
-
-  const referencesContainer = document.createElement("div");
-  referencesContainer.className = "nexora-references";
-
-  validResults.forEach(function(item, index) {
-    const url = new URL(item.url);
-
-    const card = document.createElement("article");
-    card.className = "nexora-reference-card";
-
-    const top = document.createElement("div");
-    top.className = "nexora-reference-top";
-
-    const number = document.createElement("span");
-    number.className = "nexora-reference-number";
-    number.textContent = String(index + 1).padStart(2, "0");
-
-    const site = document.createElement("div");
-    site.className = "nexora-reference-site";
-
-    const favicon = document.createElement("img");
-    favicon.className = "nexora-favicon";
-    favicon.src =
-      "https://www.google.com/s2/favicons?domain=" +
-      encodeURIComponent(item.domain) +
-      "&sz=64";
-    favicon.alt = "";
-    favicon.loading = "lazy";
-
-    const domainName = document.createElement("span");
-    domainName.textContent = item.domain;
-
-    site.append(favicon, domainName);
-    top.append(number, site);
-
-    const title = document.createElement("h3");
-    title.className = "nexora-reference-title";
-    title.textContent = item.title || "مصدر بحث";
-
-    const classification = document.createElement("div");
-    classification.className = "nexora-source-classification";
-
-    const relevanceTag = document.createElement("span");
-    relevanceTag.className = "nexora-source-label";
-    relevanceTag.textContent = item.relevance;
-
-    const typeTag = document.createElement("span");
-    typeTag.className = "nexora-source-label";
-    typeTag.textContent = item.sourceType;
-
-    classification.append(relevanceTag, typeTag);
-
-    if (item.needsCheck) {
-      const warning = document.createElement("span");
-      warning.className = "nexora-source-label";
-      warning.textContent = "⚠ يحتاج تحققاً";
-      classification.appendChild(warning);
-    }
-
-    const description = document.createElement("p");
-    description.className = "nexora-reference-description";
-    description.textContent =
-      item.content || "لا يتوفر وصف إضافي لهذا المصدر.";
-
-    const relevance = document.createElement("div");
-    relevance.className = "nexora-relevance";
-
-    const relevanceLabel = document.createElement("span");
-    relevanceLabel.textContent = "درجة الصلة بالبحث";
-
-    const score = document.createElement("strong");
-    score.textContent = Math.round(item.score * 100) + "%";
-
-    relevance.append(relevanceLabel, score);
-
-    const link = document.createElement("a");
-    link.className = "nexora-reference-link";
-    link.href = url.href;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "قراءة المصدر ↗";
-
-    card.append(
-      top,
-      title,
-      classification,
-      description,
-      relevance,
-      link
-    );
-
-    referencesContainer.appendChild(card);
-  });
-
-  nexoraOutput.appendChild(referencesContainer);
-
-  nexoraOutput.appendChild(
-    createSectionTitle(
-      "تفاصيل نتائج البحث",
-      "جميع المقتطفات الإضافية من الصفحات التي عثرنا عليها"
-    )
-  );
-
-  validResults.forEach(function(item) {
-    const card = document.createElement("div");
-    card.className = "result-item";
-
-    const title = document.createElement("h3");
-    title.textContent = item.title || "نتيجة بحث";
-
-    const content = document.createElement("p");
-    content.className = "result-description";
-    content.textContent =
-      item.content || "لا يتوفر وصف لهذه النتيجة.";
-
-    const link = document.createElement("a");
-    link.className = "result-link";
-    link.href = item.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "زيارة المصدر ↗";
-
-    card.append(title, content, link);
-    nexoraOutput.appendChild(card);
-  });
+.welcome-panel h2 { margin: 0 0 9px; color: #493568; font-size: 25px; }
+.welcome-panel p { margin: 0; color: #8a8095; font-size: 15px; }
+.chat-composer-wrap { width: min(900px, 100%); margin: 0 auto; padding: 12px 34px 20px; }
+.nexora-chat-page .chat-form {
+  display: flex; flex-direction: row; align-items: center; gap: 10px;
+  padding: 8px 9px 8px 14px; border: 1px solid #e5d9f2; border-radius: 18px;
+  background: white; box-shadow: 0 5px 22px #3820520d;
 }
-
-
-// =====================================
-// SEARCH REQUEST
-// =====================================
-
-if (nexoraForm && nexoraInput && nexoraOutput) {
-
-  nexoraForm.addEventListener(
-    "submit",
-    async function(event) {
-
-      event.preventDefault();
-
-      const query = nexoraInput.value.trim();
-
-      if (!query) {
-        nexoraOutput.textContent =
-          "اكتبي كلمة البحث أولاً.";
-        return;
-      }
-
-      searchButton.disabled = true;
-      searchButton.textContent = "جاري البحث...";
-
-      nexoraOutput.textContent =
-        "جاري البحث في NEXORA...";
-
-      try {
-        const response = await fetch(
-          NEXORA_FUNCTION_URL,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "apikey": SUPABASE_KEY,
-              "Authorization": "Bearer " + SUPABASE_KEY
-            },
-            body: JSON.stringify({
-              query: query
-            })
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            data.error || data.message || "فشل البحث"
-          );
-        }
-
-        let results =
-          data.results ||
-          data.data?.results ||
-          [];
-
-        if (!Array.isArray(results)) {
-          results = [];
-        }
-
-        if (
-          results.length === 0 &&
-          (data.title || data.content)
-        ) {
-          results = [data];
-        }
-
-        displayResults(results, data.answer);
-
-        await saveSearch(query);
-
-      } catch (error) {
-        console.error("NEXORA Search Error:", error);
-
-        nexoraOutput.textContent =
-          "حدث خطأ أثناء البحث. يرجى المحاولة مرة أخرى.";
-
-      } finally {
-        searchButton.disabled = false;
-        searchButton.textContent = "بحث";
-      }
-
-    }
-  );
-
-} else {
-  console.error("NEXORA: Search elements not found.");
+.nexora-chat-page .chat-form input {
+  flex: 1; min-width: 0; border: 0; outline: 0; padding: 10px 8px;
+  font: inherit; font-size: 15px; background: transparent;
 }
-
-
-// =====================================
-// NEXORA - CONTINUOUS AI CHAT
-// =====================================
-
-const NEXORA_AI_URL =
-  "https://zzktoyvfvlulizbkxeeo.supabase.co/functions/v1/nexora-ai";
-
-const chatForm = document.getElementById("chatForm");
-const questionInput = document.getElementById("question");
-const chatWindow = document.getElementById("chatWindow");
-const chatSendButton = document.getElementById("chatSendButton");
-const clearChatButton = document.getElementById("clearChatButton");
-
-let conversationHistory = [];
-
-function addChatMessage(text, role) {
-  const messageElement = document.createElement("div");
-  messageElement.className = "chat-message " + role;
-  messageElement.textContent = text;
-
-  chatWindow.appendChild(messageElement);
-  chatWindow.scrollTop = chatWindow.scrollHeight;
-
-  return messageElement;
+.nexora-chat-page .chat-form button {
+  width: 43px; height: 43px; flex: 0 0 43px; padding: 0;
+  display: grid; place-items: center; border-radius: 13px; font-size: 20px;
 }
-
-function setChatBusy(isBusy) {
-  chatSendButton.disabled = isBusy;
-  questionInput.disabled = isBusy;
-  chatSendButton.textContent =
-    isBusy ? "جاري التفكير..." : "إرسال";
+.chat-disclaimer { margin: 10px 0 0; text-align: center; color: #aaa2b2; font-size: 11px; }
+@media (max-width: 700px) {
+  .assistant-launcher { margin: 15px auto 45px; }
+  .assistant-entry { padding: 16px; }
+  .chat-sidebar { display: none; }
+  .chat-topbar { height: 62px; flex-basis: 62px; padding: 0 15px; }
+  .mobile-back-button { display: inline-block; }
+  .nexora-chat-page .chat-window { padding: 22px 14px; }
+  .nexora-chat-page .chat-message { max-width: 92%; }
+  .chat-composer-wrap { padding: 10px 12px 14px; }
+  .nexora-chat-page .chat-form { flex-direction: row; }
+  .nexora-chat-page .chat-form button { width: 43px; }
 }
+'''
+src = src.replace('</style>', css + '\n</style>', 1)
 
-async function askAssistant() {
-  const question = questionInput.value.trim();
-
-  if (!question || chatSendButton.disabled) {
-    return;
-  }
-
-  const previousHistory = conversationHistory.slice();
-
-  addChatMessage(question, "user");
-
-  questionInput.value = "";
-  setChatBusy(true);
-
-  const waitingMessage = addChatMessage(
-    "NEXORA يفكر الآن...",
-    "status"
-  );
-
-  try {
-    const response = await fetch(NEXORA_AI_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + SUPABASE_KEY
-      },
-      body: JSON.stringify({
-        message: question,
-        history: previousHistory
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.success) {
-      throw new Error(
-        data.error || "تعذر الحصول على الإجابة."
-      );
-    }
-
-    waitingMessage.remove();
-
-    const answerText =
-      data.answer || "لم تصل إجابة من المساعد.";
-
-    addChatMessage(answerText, "assistant");
-
-    conversationHistory.push(
-      { role: "user", text: question },
-      { role: "model", text: answerText }
-    );
-
-  } catch (error) {
-    console.error("NEXORA AI Error:", error);
-
-    waitingMessage.remove();
-
-    addChatMessage(
-      "عذراً، حدث خطأ أثناء الاتصال بالمساعد الذكي. يمكنك المحاولة مرة أخرى.",
-      "status"
-    );
-
-  } finally {
-    setChatBusy(false);
-    questionInput.focus();
-  }
-}
-
-chatForm.addEventListener("submit", function(event) {
+# Replace the old chat event wiring with navigation-aware wiring, preserving the existing AI request function.
+old_events = '''chatForm.addEventListener("submit", function(event) {
   event.preventDefault();
   askAssistant();
 });
@@ -887,9 +230,59 @@ clearChatButton.addEventListener("click", function() {
   );
 
   questionInput.focus();
-});
+});'''
+new_events = '''const assistantLauncher = document.getElementById("assistantLauncher");
+const chatPage = document.getElementById("nexoraChatPage");
+const openAssistantButton = document.getElementById("openAssistantButton");
+const sidebarNewChat = document.getElementById("sidebarNewChat");
+const backHomeButton = document.getElementById("backHomeButton");
+const mobileBackButton = document.getElementById("mobileBackButton");
 
-</script>
+function openNexoraChat() {
+  assistantLauncher.hidden = true;
+  chatPage.hidden = false;
+  document.body.style.overflow = "hidden";
+  questionInput.focus();
+}
 
-</body>
-</html>
+function closeNexoraChat() {
+  chatPage.hidden = true;
+  assistantLauncher.hidden = false;
+  document.body.style.overflow = "";
+  window.scrollTo({ top: assistantLauncher.offsetTop - 30, behavior: "smooth" });
+}
+
+function startNewChat() {
+  conversationHistory = [];
+  chatWindow.textContent = "";
+  const welcome = document.createElement("div");
+  welcome.className = "welcome-panel";
+  welcome.innerHTML = '<div class="welcome-mark">✦</div><h2>محادثة جديدة</h2><p>ما الذي ترغب في معرفته اليوم؟</p>';
+  chatWindow.appendChild(welcome);
+  questionInput.value = "";
+  questionInput.focus();
+}
+
+openAssistantButton.addEventListener("click", openNexoraChat);
+sidebarNewChat.addEventListener("click", startNewChat);
+backHomeButton.addEventListener("click", closeNexoraChat);
+mobileBackButton.addEventListener("click", closeNexoraChat);
+
+chatForm.addEventListener("submit", function(event) {
+  event.preventDefault();
+  const welcome = document.getElementById("chatWelcome");
+  if (welcome) welcome.remove();
+  const emptyWelcome = chatWindow.querySelector(".welcome-panel");
+  if (emptyWelcome) emptyWelcome.remove();
+  askAssistant();
+});'''
+if old_events not in src:
+    raise ValueError("لم أتمكن من العثور على أحداث الدردشة لتحديثها بأمان.")
+src = src.replace(old_events, new_events, 1)
+
+# Keep the welcome panel only as initial UI; avoid old unused clear button references.
+src = src.replace('const clearChatButton = document.getElementById("clearChatButton");', 'const clearChatButton = null;')
+
+out = Path("/mnt/data/NEXORA-chat-design.html")
+out.write_text(src, encoding="utf-8")
+print(f"تم إنشاء الملف: {out}")
