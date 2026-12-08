@@ -247,7 +247,6 @@ footer { text-align: center; padding: 35px; color: #999; }
 }
 </style>
 </head>
-
 <body>
 <header>
   <div class="logo">NEXORA</div>
@@ -428,7 +427,7 @@ function displayResults(results, answerText) {
     return { type: "موقع إلكتروني", needsCheck: false };
   }
 
-  function getRelevance(score) {
+    function getRelevance(score) {
     if (score >= 0.65) return "مرتبط مباشرة";
     if (score >= 0.35) return "مرتبط جزئياً";
     return "مصدر إضافي";
@@ -588,150 +587,317 @@ nexoraForm.addEventListener("submit", async function(event) {
       body: JSON.stringify({ query: query })
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || data.message || "فشل البحث");
-    let results = data.results || data.data?.results || [];
-    if (!Array.isArray(results)) results = [];
-    if (results.length === 0 && (data.title || data.content)) results = [data];
-    displayResults(results, data.answer);
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "حدث خطأ أثناء البحث.");
+    }
     await saveSearch(query);
+    displayResults(data.results || [], data.answer || data.summary || "");
   } catch (error) {
     console.error("NEXORA Search Error:", error);
-    nexoraOutput.textContent = "حدث خطأ أثناء البحث. يرجى المحاولة مرة أخرى.";
+    nexoraOutput.textContent = "عذراً، تعذر تنفيذ البحث حالياً. حاولي مرة أخرى.";
   } finally {
     searchButton.disabled = false;
     searchButton.textContent = "بحث";
   }
 });
+  // =====================================
+// CHAT CONVERSATIONS
+// =====================================
 
-// =====================================
-// NEXORA AI - MULTI CONVERSATION CHAT
-// =====================================
-const STORAGE_KEY = "nexora_chat_conversations_v1";
+const STORAGE_KEY = "nexora_conversations_v1";
+
 let conversations = [];
 let activeConversationId = null;
 let isChatBusy = false;
 
-function makeId() {
-  return "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-}
 function loadConversations() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    if (Array.isArray(saved)) conversations = saved;
+    const saved = localStorage.getItem(STORAGE_KEY);
+    conversations = saved ? JSON.parse(saved) : [];
+
+    if (!Array.isArray(conversations)) {
+      conversations = [];
+    }
   } catch (error) {
-    console.warn("NEXORA: Could not load saved chats.", error);
+    console.error("NEXORA Storage Error:", error);
     conversations = [];
   }
+
+  if (conversations.length > 0) {
+    activeConversationId = conversations[0].id;
+  } else {
+    createConversation();
+  }
+
+  renderConversationList();
+  renderActiveConversation();
 }
+
 function saveConversations() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
+    renderConversationList();
   } catch (error) {
-    console.warn("NEXORA: Could not save chats in this browser.", error);
+    console.error("NEXORA Save Conversations Error:", error);
   }
 }
+
 function createConversation() {
   const conversation = {
-    id: makeId(),
+    id: Date.now().toString(),
     title: "محادثة جديدة",
     history: [],
-    messages: []
+    createdAt: new Date().toISOString()
   };
+
   conversations.unshift(conversation);
   activeConversationId = conversation.id;
+
   saveConversations();
-  renderConversationList();
   renderActiveConversation();
-  closeMobileSidebar();
-  questionInput.focus();
+
+  return conversation;
 }
+
 function getActiveConversation() {
-  return conversations.find(item => item.id === activeConversationId) || null;
+  return conversations.find(item => item.id === activeConversationId);
 }
+
+function updateConversationTitle(question) {
+  const conversation = getActiveConversation();
+
+  if (!conversation) return;
+
+  if (conversation.title === "محادثة جديدة") {
+    conversation.title = question.length > 35
+      ? question.slice(0, 35) + "..."
+      : question;
+
+    saveConversations();
+  }
+}
+
 function renderConversationList() {
   conversationList.textContent = "";
+
   conversations.forEach(function(conversation) {
     const button = document.createElement("button");
+
     button.type = "button";
-    button.className = "conversation-item" + (conversation.id === activeConversationId ? " active" : "");
+    button.className = "conversation-item";
+
+    if (conversation.id === activeConversationId) {
+      button.classList.add("active");
+    }
+
     button.textContent = conversation.title || "محادثة جديدة";
-    button.title = button.textContent;
+
     button.addEventListener("click", function() {
-      if (isChatBusy) return;
       activeConversationId = conversation.id;
       renderConversationList();
       renderActiveConversation();
       closeMobileSidebar();
     });
+
     conversationList.appendChild(button);
   });
 }
-function renderActiveConversation() {
-  chatWindow.textContent = "";
-  const conversation = getActiveConversation();
-  const hasMessages = !!(conversation && conversation.messages.length);
-  chatWelcome.style.display = hasMessages ? "none" : "flex";
-  if (conversation) {
-    conversation.messages.forEach(message => addChatMessage(message.text, message.role, false));
-  }
-  scrollChatToBottom();
-}
-function addChatMessage(text, role, save = true) {
+
+// =====================================
+// DISPLAY CHAT MESSAGES
+// =====================================
+
+function addChatMessage(message, type, shouldScroll = true) {
   const row = document.createElement("div");
-  row.className = "chat-message-row " + role;
+  row.className = "chat-message-row " + type;
+
   const avatar = document.createElement("div");
   avatar.className = "message-avatar";
-  avatar.textContent = role === "user" ? "أنت" : (role === "status" ? "…" : "✦");
+
+  if (type === "user") {
+    avatar.textContent = "أ";
+  } else if (type === "ai") {
+    avatar.textContent = "✦";
+  } else {
+    avatar.textContent = "⋯";
+  }
+
   const bubble = document.createElement("div");
   bubble.className = "chat-bubble";
-  bubble.textContent = text;
+  bubble.textContent = message;
+
   row.append(avatar, bubble);
   chatWindow.appendChild(row);
-  chatWelcome.style.display = "none";
-  scrollChatToBottom();
-  if (save && role !== "status") {
-    const conversation = getActiveConversation();
-    if (conversation) {
-      conversation.messages.push({ text, role });
-      saveConversations();
-    }
+
+  if (shouldScroll) {
+    chatContent.scrollTop = chatContent.scrollHeight;
   }
+
   return row;
 }
-function scrollChatToBottom() {
+
+function renderActiveConversation() {
+  chatWindow.textContent = "";
+
+  const conversation = getActiveConversation();
+
+  if (!conversation || !Array.isArray(conversation.history)) {
+    chatWelcome.style.display = "flex";
+    return;
+  }
+
+  if (conversation.history.length === 0) {
+    chatWelcome.style.display = "flex";
+    return;
+  }
+
+  chatWelcome.style.display = "none";
+
+  conversation.history.forEach(function(message) {
+    if (message.role === "user") {
+      addChatMessage(message.text, "user", false);
+    } else {
+      addChatMessage(message.text, "ai", false);
+    }
+  });
+
   chatContent.scrollTop = chatContent.scrollHeight;
 }
+
 function setChatBusy(busy) {
   isChatBusy = busy;
   chatSendButton.disabled = busy;
   questionInput.disabled = busy;
+
   chatSendButton.textContent = busy ? "…" : "↑";
 }
-function updateConversationTitle(question) {
-  const conversation = getActiveConversation();
-  if (conversation && conversation.title === "محادثة جديدة") {
-    conversation.title = question.length > 27 ? question.slice(0, 27) + "…" : question;
-    renderConversationList();
-    saveConversations();
+
+// =====================================
+// START A NEW CHAT
+// =====================================
+
+clearChatButton.addEventListener("click", function() {
+  if (isChatBusy) return;
+
+  createConversation();
+  questionInput.focus();
+});
+
+// =====================================
+// AUTO RESIZE MESSAGE INPUT
+// =====================================
+
+questionInput.addEventListener("input", function() {
+  this.style.height = "auto";
+  this.style.height = Math.min(this.scrollHeight, 150) + "px";
+});
+
+// =====================================
+// SEND MESSAGE WITH ENTER
+// =====================================
+
+chatForm.addEventListener("submit", function(event) {
+  event.preventDefault();
+  askAssistant();
+});
+
+questionInput.addEventListener("keydown", function(event) {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+
+    if (!isChatBusy) {
+      askAssistant();
+    }
   }
-}
+});
+  // =====================================
+// NEXORA AI - SEARCH + CHAT
+// =====================================
+
 async function askAssistant() {
   const question = questionInput.value.trim();
+
   if (!question || isChatBusy) return;
 
-  if (!activeConversationId || !getActiveConversation()) createConversation();
+  if (!activeConversationId || !getActiveConversation()) {
+    createConversation();
+  }
+
   const conversation = getActiveConversation();
   const previousHistory = conversation.history.slice();
 
+  chatWelcome.style.display = "none";
+
   addChatMessage(question, "user");
   updateConversationTitle(question);
+
   questionInput.value = "";
   questionInput.style.height = "auto";
+
   setChatBusy(true);
 
-  const waitingRow = addChatMessage("NEXORA يفكر الآن...", "status", false);
+  const waitingRow = addChatMessage(
+    "NEXORA يبحث في المصادر ثم يجهّز الإجابة...",
+    "status",
+    false
+  );
 
   try {
+    let searchResults = [];
+
+    // الخطوة الأولى: البحث عن مصادر مرتبطة بالسؤال
+    try {
+      const searchResponse = await fetch(NEXORA_FUNCTION_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          query: question
+        })
+      });
+
+      const searchData = await searchResponse.json();
+
+      if (searchResponse.ok) {
+        const foundResults =
+          searchData.results ||
+          searchData.data?.results ||
+          [];
+
+        if (Array.isArray(foundResults)) {
+          searchResults = foundResults
+            .slice(0, 8)
+            .map(item => ({
+              title: String(item.title || "").slice(0, 500),
+              content: String(item.content || "").slice(0, 4000),
+              url: String(item.url || "").slice(0, 2000),
+              score: Number(item.score) || 0
+            }))
+            .filter(item => {
+              try {
+                const parsedUrl = new URL(item.url);
+
+                return (
+                  parsedUrl.protocol === "https:" ||
+                  parsedUrl.protocol === "http:"
+                );
+              } catch {
+                return false;
+              }
+            });
+        }
+      } else {
+        console.warn("NEXORA Search Error:", searchData);
+      }
+
+    } catch (searchError) {
+      console.error("NEXORA Chat Search Error:", searchError);
+    }
+
+    // الخطوة الثانية: إرسال السؤال والمصادر إلى الذكاء الاصطناعي
     const response = await fetch(NEXORA_AI_URL, {
       method: "POST",
       headers: {
@@ -741,59 +907,61 @@ async function askAssistant() {
       },
       body: JSON.stringify({
         message: question,
-        history: previousHistory
+        history: previousHistory,
+        searchResults: searchResults
       })
     });
+
     const data = await response.json();
+
     if (!response.ok || !data.success) {
-      throw new Error(data.error || "تعذر الحصول على الإجابة.");
+      throw new Error(
+        data.error || "تعذر الحصول على الإجابة."
+      );
     }
 
     waitingRow.remove();
-    const answerText = data.answer || "لم تصل إجابة من المساعد.";
+
+    const answerText =
+      data.answer || "لم تصل إجابة من المساعد.";
+
     addChatMessage(answerText, "ai");
+
     conversation.history.push(
-      { role: "user", text: question },
-      { role: "model", text: answerText }
+      {
+        role: "user",
+        text: question
+      },
+      {
+        role: "model",
+        text: answerText
+      }
     );
+
     saveConversations();
+
   } catch (error) {
     console.error("NEXORA AI Error:", error);
+
     waitingRow.remove();
-    addChatMessage("عذراً، حدث خطأ أثناء الاتصال بالمساعد الذكي. يمكنك المحاولة مرة أخرى.", "status");
+
+    addChatMessage(
+      "عذراً، حدث خطأ أثناء الاتصال بالمساعد الذكي. يمكنك المحاولة مرة أخرى.",
+      "status"
+    );
+
   } finally {
     setChatBusy(false);
     questionInput.focus();
   }
 }
 
-chatForm.addEventListener("submit", function(event) {
-  event.preventDefault();
-  askAssistant();
-});
-questionInput.addEventListener("input", function() {
-  this.style.height = "auto";
-  this.style.height = Math.min(this.scrollHeight, 150) + "px";
-});
-questionInput.addEventListener("keydown", function(event) {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    chatForm.requestSubmit();
-  }
-});
-clearChatButton.addEventListener("click", function() {
-  if (isChatBusy) return;
-  createConversation();
-});
+// =====================================
+// INITIALIZE NEXORA
+// =====================================
 
 loadConversations();
-if (conversations.length) {
-  activeConversationId = conversations[0].id;
-  renderConversationList();
-  renderActiveConversation();
-} else {
-  renderConversationList();
-}
+
 </script>
 </body>
 </html>
