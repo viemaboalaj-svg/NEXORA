@@ -6,422 +6,400 @@
 <title>NEXORA | Smart Search & AI</title>
 
 <style>
-* {
-  box-sizing: border-box;
+:root {
+  --purple: #7139c9;
+  --purple-light: #a982ef;
+  --ink: #29213c;
+  --muted: #786d89;
+  --line: #eee8f7;
+  --surface: #faf7ff;
+  --dark: #171322;
+  --dark-panel: #211b30;
+  --dark-soft: #2c2440;
 }
-
+* { box-sizing: border-box; }
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: #fff;
-  color: #29213c;
+  color: var(--ink);
 }
-
+button, input { font: inherit; }
+button { cursor: pointer; }
 header {
-  padding: 22px 8%;
+  padding: 20px 8%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #eee8f7;
-}
-
-.logo {
-  font-size: 28px;
-  font-weight: bold;
-  color: #7139c9;
-  letter-spacing: 2px;
-}
-
-.hero {
-  text-align: center;
-  padding: 80px 20px 40px;
-}
-
-h1 {
-  font-size: 40px;
-}
-
-h1 span {
-  color: #7139c9;
-}
-
-.subtitle {
-  color: #777;
-  font-size: 17px;
-  margin-bottom: 35px;
-}
-
-.search {
-  max-width: 650px;
-  margin: auto;
-  display: flex;
-  border: 2px solid #e5d9f8;
-  border-radius: 40px;
-  padding: 7px;
-  box-shadow: 0 5px 25px #7139c91a;
-}
-
-.search input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  outline: none;
-  padding: 13px;
-  font-size: 16px;
-}
-
-button {
-  background: #7139c9;
-  color: white;
-  border: none;
-  border-radius: 30px;
-  padding: 13px 24px;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-#searchResults {
-  max-width: 750px;
-  margin: 20px auto;
-  padding: 0 15px;
-}
-
-.result-item {
-  background: #faf7ff;
-  border: 1px solid #eee5fb;
-  border-radius: 14px;
-  padding: 18px;
-  margin: 15px 0;
-  text-align: right;
-}
-
-.result-item h3 {
-  margin-top: 0;
-}
-
-.result-item a {
-  color: #7139c9;
-  text-decoration: none;
-  font-weight: bold;
-}
-
-.result-item p {
-  color: #665b78;
-  line-height: 1.8;
-}
-
-.search-summary {
-  color: #665b78;
-  line-height: 1.8;
-  background: #faf7ff;
-  padding: 15px;
-  border-radius: 12px;
-  margin-bottom: 20px;
-}
-
-.assistant {
-  max-width: 650px;
-  margin: 35px auto;
-  padding: 30px;
-  background: #faf7ff;
-  border: 1px solid #eee5fb;
-  border-radius: 20px;
-}
-
-.assistant h2 {
-  color: #7139c9;
-}
-
-.assistant input {
-  width: 100%;
-  padding: 15px;
-  border: 1px solid #ddd0f2;
-  border-radius: 12px;
-  margin: 12px 0;
-  font-size: 15px;
-}
-
-/* NEXORA continuous chat */
-.chat-window {
+  border-bottom: 1px solid var(--line);
   background: #fff;
-  border: 1px solid #eee5fb;
-  border-radius: 16px;
-  padding: 18px;
-  margin: 20px 0;
-  min-height: 180px;
-  max-height: 480px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
-
-.chat-message {
-  max-width: 88%;
-  padding: 12px 16px;
-  border-radius: 16px;
-  line-height: 1.8;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.logo { font-size: 28px; font-weight: bold; color: var(--purple); letter-spacing: 2px; }
+.header-note { color: var(--muted); font-size: 14px; }
+.hero { text-align: center; padding: 76px 20px 35px; }
+h1 { font-size: 40px; margin: 0 0 14px; }
+h1 span { color: var(--purple); }
+.subtitle { color: #777; font-size: 17px; margin: 0 0 35px; }
+.search {
+  max-width: 650px; margin: auto; display: flex; align-items: center;
+  border: 2px solid #e5d9f8; border-radius: 40px; padding: 7px;
+  box-shadow: 0 5px 25px #7139c91a; background: #fff;
 }
-
-.chat-message.user {
-  align-self: flex-start;
-  background: #7139c9;
-  color: #fff;
-  border-bottom-right-radius: 5px;
+.search input {
+  flex: 1; min-width: 0; border: none; outline: none;
+  padding: 13px; font-size: 16px; background: transparent;
 }
-
-.chat-message.assistant {
-  align-self: flex-end;
-  background: #f1eafb;
-  color: #493568;
-  border-bottom-left-radius: 5px;
+.primary-button {
+  background: var(--purple); color: #fff; border: none;
+  border-radius: 30px; padding: 13px 24px;
 }
-
-.chat-message.status {
-  align-self: flex-end;
-  background: #faf7ff;
-  color: #777;
-  font-size: 13px;
+.primary-button:disabled { opacity: .6; cursor: wait; }
+#searchResults { max-width: 850px; margin: 20px auto; padding: 0 15px; }
+.result-item {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 14px; padding: 18px; margin: 15px 0; text-align: right;
 }
+.result-item h3 { margin-top: 0; }
+.result-item a { color: var(--purple); text-decoration: none; font-weight: bold; }
+.result-item p, .search-summary { color: #665b78; line-height: 1.8; }
+.search-summary { background: var(--surface); padding: 15px; border-radius: 12px; margin-bottom: 20px; }
+.nexora-section-heading { margin: 30px 0 14px; }
+.nexora-section-heading h2 { color: var(--ink); margin-bottom: 5px; }
+.nexora-section-heading p { color: var(--muted); margin-top: 0; }
+.nexora-reference-card {
+  border: 1px solid var(--line); border-radius: 15px;
+  padding: 17px; margin: 13px 0; background: #fff;
+}
+.nexora-reference-top, .nexora-reference-site, .nexora-relevance {
+  display: flex; align-items: center; gap: 10px;
+}
+.nexora-reference-top { justify-content: space-between; }
+.nexora-reference-site { color: var(--muted); font-size: 13px; }
+.nexora-favicon { width: 20px; height: 20px; border-radius: 5px; }
+.nexora-reference-number { color: var(--purple); font-weight: bold; }
+.nexora-reference-title { margin: 14px 0 10px; }
+.nexora-source-classification { display: flex; flex-wrap: wrap; gap: 7px; }
+.nexora-source-label {
+  background: #f3edfc; color: #6843a5; border-radius: 20px;
+  padding: 5px 10px; font-size: 12px;
+}
+.nexora-reference-description { color: #665b78; line-height: 1.8; }
+.nexora-relevance { justify-content: space-between; color: var(--muted); font-size: 13px; margin: 12px 0; }
+.nexora-relevance strong { color: var(--purple); }
+.nexora-reference-link { color: var(--purple); font-weight: bold; text-decoration: none; }
 
+/* Assistant launcher on the home page */
+.assistant-launcher-wrap { max-width: 850px; margin: 38px auto 70px; padding: 0 15px; }
+.assistant-launcher {
+  width: 100%; text-align: right; display: flex; align-items: center;
+  gap: 18px; padding: 23px; border-radius: 22px;
+  border: 1px solid #e8def8; color: var(--ink);
+  background: linear-gradient(115deg, #fff 0%, #f8f3ff 55%, #eee4ff 100%);
+  box-shadow: 0 14px 40px #54279b12; transition: .2s ease;
+}
+.assistant-launcher:hover { transform: translateY(-3px); box-shadow: 0 18px 45px #54279b20; }
+.launcher-icon {
+  flex: 0 0 58px; width: 58px; height: 58px; display: grid; place-items: center;
+  border-radius: 19px; color: #fff; font-size: 27px;
+  background: linear-gradient(145deg, #9b70e8, #54269c);
+  box-shadow: 0 8px 20px #7139c944;
+}
+.launcher-copy { flex: 1; }
+.launcher-copy strong { display: block; color: #4c287e; font-size: 19px; margin-bottom: 7px; }
+.launcher-copy span { color: #766b86; font-size: 14px; line-height: 1.7; }
+.launcher-arrow { color: var(--purple); font-size: 25px; }
+
+/* Full-screen chat experience */
+.chat-page {
+  display: none; position: fixed; inset: 0; z-index: 1000;
+  background: var(--dark); color: #f7f2ff;
+}
+.chat-page.is-open { display: flex; }
+.chat-sidebar {
+  width: 285px; flex: 0 0 285px; padding: 20px 15px;
+  background: #191525; border-left: 1px solid #332a43;
+  display: flex; flex-direction: column; gap: 17px;
+}
+.chat-brand { display: flex; align-items: center; justify-content: space-between; padding: 2px 5px 12px; }
+.chat-brand-name { font-size: 21px; font-weight: bold; letter-spacing: 1.5px; color: #d8c5ff; }
+.chat-brand small { display: block; color: #8f829f; font-size: 10px; letter-spacing: 2px; margin-top: 4px; }
+.new-chat-button {
+  width: 100%; border: 1px solid #594576; color: #f6efff;
+  background: linear-gradient(120deg, #38264f, #2b203d);
+  padding: 13px 14px; border-radius: 13px; text-align: right;
+}
+.new-chat-button:hover { border-color: #a783e7; background: #3a2a50; }
+.sidebar-label { color: #8f829f; font-size: 12px; padding: 0 8px; }
+.conversation-list { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.conversation-item {
+  width: 100%; text-align: right; border: 1px solid transparent;
+  background: transparent; color: #c9bfd7; padding: 11px 12px;
+  border-radius: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.conversation-item:hover, .conversation-item.active { background: #2b2339; border-color: #49375f; color: #fff; }
+.sidebar-bottom { margin-top: auto; border-top: 1px solid #342b42; padding: 14px 7px 2px; color: #82778f; font-size: 12px; line-height: 1.7; }
+.chat-main { min-width: 0; flex: 1; display: flex; flex-direction: column; position: relative; }
+.chat-topbar {
+  min-height: 66px; padding: 13px 24px; display: flex; align-items: center;
+  justify-content: space-between; border-bottom: 1px solid #30273e;
+  background: #1b1627;
+}
+.chat-top-title { font-weight: bold; color: #eee5fb; }
+.chat-top-actions { display: flex; align-items: center; gap: 9px; }
+.icon-button {
+  width: 39px; height: 39px; border: 1px solid #473858; border-radius: 12px;
+  background: #292138; color: #d8c9ec; display: grid; place-items: center;
+}
+.icon-button:hover { background: #3a2b50; }
+.chat-content {
+  flex: 1; overflow-y: auto; width: 100%; padding: 35px 20px 150px;
+}
+.chat-inner { width: 100%; max-width: 820px; margin: 0 auto; }
+.chat-welcome { min-height: 48vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.welcome-mark {
+  width: 72px; height: 72px; border-radius: 24px; display: grid; place-items: center;
+  background: linear-gradient(145deg, #a77bec, #59309c);
+  color: white; font-size: 34px; box-shadow: 0 12px 40px #7139c944; margin-bottom: 22px;
+}
+.chat-welcome h1 { font-size: clamp(25px, 4vw, 34px); margin: 0 0 12px; color: #f7f1ff; }
+.chat-welcome p { color: #a99db9; line-height: 1.8; margin: 0; }
+.chat-messages { display: flex; flex-direction: column; gap: 23px; }
+.chat-message-row { display: flex; gap: 12px; align-items: flex-start; }
+.chat-message-row.user { flex-direction: row-reverse; }
+.message-avatar {
+  flex: 0 0 34px; width: 34px; height: 34px; border-radius: 12px;
+  display: grid; place-items: center; font-size: 15px;
+  background: #3b2b55; color: #e6d7ff;
+}
+.chat-message-row.user .message-avatar { background: #7139c9; color: #fff; }
+.chat-bubble {
+  max-width: min(82%, 700px); padding: 13px 17px; border-radius: 17px;
+  line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px;
+}
+.chat-message-row.user .chat-bubble {
+  background: linear-gradient(135deg, #7040b6, #573092);
+  color: #fff; border-top-left-radius: 5px;
+}
+.chat-message-row.ai .chat-bubble {
+  background: #282136; color: #eee7f7; border: 1px solid #3a304a; border-top-right-radius: 5px;
+}
+.chat-message-row.status .chat-bubble {
+  background: #282136; color: #b9a9d1; border: 1px solid #3a304a; font-size: 13px;
+}
+.chat-composer-wrap {
+  position: absolute; bottom: 0; left: 0; right: 0; padding: 22px 20px 17px;
+  background: linear-gradient(180deg, #17132200, #171322 24%);
+}
+.chat-composer { max-width: 820px; margin: 0 auto; }
 .chat-form {
-  display: flex;
-  gap: 10px;
-  align-items: center;
+  display: flex; align-items: flex-end; gap: 10px; padding: 10px;
+  border: 1px solid #514064; background: #292238; border-radius: 19px;
+  box-shadow: 0 12px 35px #00000030;
 }
-
-.chat-form input {
-  flex: 1;
-  min-width: 0;
-  padding: 15px;
-  border: 1px solid #ddd0f2;
-  border-radius: 12px;
-  font-size: 15px;
-  outline: none;
+.chat-form:focus-within { border-color: #9b76d5; box-shadow: 0 0 0 3px #8c60ce20; }
+.chat-form textarea {
+  flex: 1; min-width: 0; resize: none; max-height: 150px; min-height: 42px;
+  border: 0; outline: 0; color: #fff; background: transparent;
+  padding: 11px 9px; font-size: 15px; line-height: 1.6;
 }
-
-.chat-form input:focus {
-  border-color: #7139c9;
+.chat-form textarea::placeholder { color: #9c90ac; }
+.chat-send {
+  flex: 0 0 43px; width: 43px; height: 43px; border: 0; border-radius: 14px;
+  background: linear-gradient(145deg, #a77bec, #7139c9); color: #fff;
+  font-size: 20px; display: grid; place-items: center;
 }
+.chat-send:disabled { opacity: .5; cursor: wait; }
+.composer-note { text-align: center; color: #776d84; font-size: 11px; margin-top: 10px; }
+.mobile-sidebar-toggle { display: none; }
+.chat-overlay { display: none; }
 
-.chat-form button {
-  white-space: nowrap;
-}
-
-.chat-actions {
-  display: flex;
-  justify-content: flex-start;
-  margin-top: 10px;
-}
-
-.chat-clear {
-  background: transparent;
-  color: #7139c9;
-  border: 1px solid #ddd0f2;
-  padding: 8px 14px;
-  font-size: 13px;
-}
-
-@media(max-width:600px) {
-  .chat-form {
-    flex-direction: column;
-    align-items: stretch;
+footer { text-align: center; padding: 35px; color: #999; }
+@media(max-width:700px) {
+  header { padding: 17px 5%; }
+  .logo { font-size: 23px; }
+  .header-note { font-size: 12px; }
+  .hero { padding: 55px 16px 28px; }
+  h1 { font-size: 30px; }
+  .subtitle { font-size: 15px; }
+  .search { max-width: 100%; }
+  .search button { padding: 12px 17px; }
+  .assistant-launcher { padding: 17px; gap: 12px; }
+  .launcher-icon { flex-basis: 49px; width: 49px; height: 49px; border-radius: 16px; }
+  .launcher-copy strong { font-size: 16px; }
+  .launcher-copy span { font-size: 12px; }
+  .chat-sidebar {
+    position: absolute; z-index: 3; top: 0; bottom: 0; right: 0;
+    width: min(82vw, 300px); transform: translateX(105%); transition: transform .22s ease;
+    box-shadow: -15px 0 35px #0005;
   }
-
-  .chat-form button {
-    width: 100%;
+  .chat-page.sidebar-open .chat-sidebar { transform: translateX(0); }
+  .chat-overlay {
+    position: absolute; inset: 0; z-index: 2; background: #0008;
   }
-
-  .chat-message {
-    max-width: 96%;
-  }
-}
-
-footer {
-  text-align: center;
-  padding: 35px;
-  color: #999;
-}
-
-@media(max-width:600px) {
-  h1 {
-    font-size: 30px;
-  }
-
-  .assistant {
-    margin: 25px 15px;
-  }
-
-  .search {
-    max-width: 100%;
-  }
-
-  .search button {
-    padding: 12px 17px;
-  }
+  .chat-page.sidebar-open .chat-overlay { display: block; }
+  .mobile-sidebar-toggle { display: grid; }
+  .chat-topbar { padding: 11px 13px; }
+  .chat-content { padding: 24px 13px 145px; }
+  .chat-bubble { max-width: 88%; font-size: 14px; }
+  .chat-composer-wrap { padding: 14px 12px 12px; }
+  .chat-welcome { min-height: 42vh; }
+  .chat-welcome h1 { font-size: 25px; }
 }
 </style>
 </head>
 
 <body>
-
 <header>
   <div class="logo">NEXORA</div>
-  <div>Smart Search & AI</div>
+  <div class="header-note">Smart Search & AI</div>
 </header>
 
-<section class="hero">
+<main id="homePage">
+  <section class="hero">
+    <h1>اكتشف العالم مع <span>NEXORA</span></h1>
+    <p class="subtitle">عالم من المعرفة والذكاء في مكان واحد</p>
+    <form class="search" id="searchForm">
+      <input type="search" id="searchInput" placeholder="ابحث عن أي شيء..." required>
+      <button class="primary-button" type="submit" id="searchButton">بحث</button>
+    </form>
+  </section>
 
-  <h1>اكتشف العالم مع <span>NEXORA</span></h1>
+  <section id="searchResults"></section>
 
-  <p class="subtitle">
-    عالم من المعرفة والذكاء في مكان واحد
-  </p>
-
-  <form class="search" id="searchForm">
-
-    <input
-      type="search"
-      id="searchInput"
-      placeholder="ابحث عن أي شيء..."
-      required
-    >
-
-    <button type="submit" id="searchButton">
-      بحث
+  <section class="assistant-launcher-wrap">
+    <button type="button" class="assistant-launcher" id="openAssistantButton">
+      <span class="launcher-icon">✦</span>
+      <span class="launcher-copy">
+        <strong>NEXORA AI · المساعد الذكي</strong>
+        <span>ابدأ محادثة ذكية واسأل عن أي موضوع، وتابع الحديث في مساحة خاصة بك.</span>
+      </span>
+      <span class="launcher-arrow">←</span>
     </button>
+  </section>
 
-  </form>
+  <footer>© 2026 NEXORA - All Rights Reserved</footer>
+</main>
 
-</section>
-
-<section id="searchResults"></section>
-
-<section class="assistant">
-
-  <h2>✦ محادثة NEXORA الذكية</h2>
-
-  <p>
-    تحدث مع NEXORA واسأل عن أي شيء. يمكنك متابعة الحديث ضمن المحادثة نفسها.
-  </p>
-
-  <div
-    id="chatWindow"
-    class="chat-window"
-    role="log"
-    aria-live="polite"
-    aria-label="محادثة NEXORA"
-  >
-    <div class="chat-message assistant">
-      أهلاً بك في NEXORA! كيف يمكنني مساعدتك اليوم؟
+<!-- Full chat page -->
+<section class="chat-page" id="nexoraChatPage" aria-label="محادثة NEXORA AI">
+  <aside class="chat-sidebar" id="chatSidebar">
+    <div class="chat-brand">
+      <div>
+        <div class="chat-brand-name">NEXORA</div>
+        <small>INTELLIGENCE</small>
+      </div>
+      <button type="button" class="icon-button" id="closeAssistantButton" aria-label="العودة للبحث">×</button>
     </div>
-  </div>
+    <button type="button" class="new-chat-button" id="clearChatButton">＋ &nbsp; محادثة جديدة</button>
+    <div class="sidebar-label">محادثاتك</div>
+    <div class="conversation-list" id="conversationList"></div>
+    <div class="sidebar-bottom">NEXORA AI<br>مساحة المعرفة والذكاء في مكان واحد</div>
+  </aside>
+  <div class="chat-overlay" id="chatOverlay"></div>
 
-  <form id="chatForm" class="chat-form">
+  <main class="chat-main">
+    <div class="chat-topbar">
+      <div class="chat-top-title">NEXORA AI</div>
+      <div class="chat-top-actions">
+        <button type="button" class="icon-button mobile-sidebar-toggle" id="toggleSidebarButton" aria-label="قائمة المحادثات">☰</button>
+        <button type="button" class="icon-button" id="backToSearchButton" aria-label="العودة إلى البحث" title="العودة إلى البحث">⌂</button>
+      </div>
+    </div>
 
-    <input
-      type="text"
-      id="question"
-      placeholder="اكتب رسالتك هنا..."
-      autocomplete="off"
-      maxlength="10000"
-      required
-    >
+    <div class="chat-content" id="chatContent">
+      <div class="chat-inner">
+        <div class="chat-welcome" id="chatWelcome">
+          <div class="welcome-mark">✦</div>
+          <h1>كيف يمكنني مساعدتك اليوم؟</h1>
+          <p>أنا NEXORA، مساعدك الذكي. اكتب سؤالك ولنبدأ الحديث.</p>
+        </div>
+        <div class="chat-messages" id="chatWindow" role="log" aria-live="polite" aria-label="رسائل المحادثة"></div>
+      </div>
+    </div>
 
-    <button type="submit" id="chatSendButton">
-      إرسال
-    </button>
-
-  </form>
-
-  <div class="chat-actions">
-    <button
-      type="button"
-      id="clearChatButton"
-      class="chat-clear"
-    >
-      محادثة جديدة
-    </button>
-  </div>
-
+    <div class="chat-composer-wrap">
+      <div class="chat-composer">
+        <form id="chatForm" class="chat-form">
+          <textarea id="question" placeholder="اكتب رسالتك إلى NEXORA..." autocomplete="off" maxlength="10000" rows="1" required></textarea>
+          <button type="submit" class="chat-send" id="chatSendButton" aria-label="إرسال">↑</button>
+        </form>
+        <div class="composer-note">قد يخطئ NEXORA أحياناً، لذا يُفضّل التحقق من المعلومات المهمة.</div>
+      </div>
+    </div>
+  </main>
 </section>
-
-<footer>
-  © 2026 NEXORA - All Rights Reserved
-</footer>
 
 <script>
-
 // =====================================
 // NEXORA - SUPABASE CONFIGURATION
 // =====================================
-
-const SUPABASE_URL =
-  "https://zzktoyvfvlulizbkxeeo.supabase.co/rest/v1/";
-
-const SUPABASE_KEY =
-  "sb_publishable_eufksYdxKj8Brl1i1pcO7w_6fX8GxKz";
-
-const NEXORA_FUNCTION_URL =
-  "https://zzktoyvfvlulizbkxeeo.supabase.co/functions/v1/nexora-search";
-
+const SUPABASE_URL = "https://zzktoyvfvlulizbkxeeo.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_eufksYdxKj8Brl1i1pcO7w_6fX8GxKz";
+const NEXORA_FUNCTION_URL = "https://zzktoyvfvlulizbkxeeo.supabase.co/functions/v1/nexora-search";
+const NEXORA_AI_URL = "https://zzktoyvfvlulizbkxeeo.supabase.co/functions/v1/nexora-ai";
 
 // =====================================
-// NEXORA - SEARCH ENGINE
+// HOME / CHAT NAVIGATION
 // =====================================
+const homePage = document.getElementById("homePage");
+const chatPage = document.getElementById("nexoraChatPage");
+const chatContent = document.getElementById("chatContent");
+const chatWindow = document.getElementById("chatWindow");
+const chatWelcome = document.getElementById("chatWelcome");
+const questionInput = document.getElementById("question");
+const chatForm = document.getElementById("chatForm");
+const chatSendButton = document.getElementById("chatSendButton");
+const clearChatButton = document.getElementById("clearChatButton");
+const conversationList = document.getElementById("conversationList");
 
+function openAssistant() {
+  chatPage.classList.add("is-open");
+  document.body.style.overflow = "hidden";
+  closeMobileSidebar();
+  questionInput.focus();
+}
+function closeAssistant() {
+  chatPage.classList.remove("is-open");
+  document.body.style.overflow = "";
+  closeMobileSidebar();
+}
+document.getElementById("openAssistantButton").addEventListener("click", openAssistant);
+document.getElementById("closeAssistantButton").addEventListener("click", closeAssistant);
+document.getElementById("backToSearchButton").addEventListener("click", closeAssistant);
+
+function closeMobileSidebar() {
+  chatPage.classList.remove("sidebar-open");
+}
+document.getElementById("toggleSidebarButton").addEventListener("click", function() {
+  chatPage.classList.toggle("sidebar-open");
+});
+document.getElementById("chatOverlay").addEventListener("click", closeMobileSidebar);
+
+// =====================================
+// SEARCH ENGINE
+// =====================================
 const nexoraForm = document.getElementById("searchForm");
 const nexoraInput = document.getElementById("searchInput");
 const nexoraOutput = document.getElementById("searchResults");
 const searchButton = document.getElementById("searchButton");
 
-
-// =====================================
-// SAVE SEARCH QUERY
-// =====================================
-
 async function saveSearch(query) {
   try {
-    const response = await fetch(
-      SUPABASE_URL + "search_queries",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY,
-          "Authorization": "Bearer " + SUPABASE_KEY,
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify({
-          query: query
-        })
-      }
-    );
-
-    if (!response.ok) {
-      console.error(
-        "NEXORA Save Error:",
-        await response.text()
-      );
-    } else {
-      console.log("NEXORA: Search saved successfully!");
-    }
-
+    const response = await fetch(SUPABASE_URL + "search_queries", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY,
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify({ query: query })
+    });
+    if (!response.ok) console.error("NEXORA Save Error:", await response.text());
   } catch (error) {
     console.error("NEXORA Save Error:", error);
   }
 }
-
-
-// =====================================
-// DISPLAY SEARCH RESULTS
-// =====================================
 
 function displayResults(results, answerText) {
   nexoraOutput.textContent = "";
@@ -429,49 +407,25 @@ function displayResults(results, answerText) {
   function createSectionTitle(title, subtitle) {
     const section = document.createElement("div");
     section.className = "nexora-section-heading";
-
     const heading = document.createElement("h2");
     heading.textContent = title;
-
     const description = document.createElement("p");
     description.textContent = subtitle;
-
     section.append(heading, description);
     return section;
   }
 
   function getSourceType(domain) {
-    if (
-      /(^|\.)facebook\.com$|(^|\.)instagram\.com$|(^|\.)tiktok\.com$|(^|\.)x\.com$|(^|\.)twitter\.com$|(^|\.)youtube\.com$|(^|\.)reddit\.com$/.test(domain)
-    ) {
-      return {
-        type: "منصة اجتماعية",
-        needsCheck: true
-      };
+    if (/(^|\.)facebook\.com$|(^|\.)instagram\.com$|(^|\.)tiktok\.com$|(^|\.)x\.com$|(^|\.)twitter\.com$|(^|\.)youtube\.com$|(^|\.)reddit\.com$/.test(domain)) {
+      return { type: "منصة اجتماعية", needsCheck: true };
     }
-
-    if (
-      /(^|\.)gov(\.[a-z]{2,})?$|(^|\.)gov\.tr$|(^|\.)edu(\.[a-z]{2,})?$|(^|\.)edu\.tr$/.test(domain)
-    ) {
-      return {
-        type: "جهة رسمية أو تعليمية",
-        needsCheck: false
-      };
+    if (/(^|\.)gov(\.[a-z]{2,})?$|(^|\.)gov\.tr$|(^|\.)edu(\.[a-z]{2,})?$|(^|\.)edu\.tr$/.test(domain)) {
+      return { type: "جهة رسمية أو تعليمية", needsCheck: false };
     }
-
-    if (
-      /news|press|newspaper|media|daily|turkey|arabic|aljazeera|bbc|reuters|cnn/i.test(domain)
-    ) {
-      return {
-        type: "موقع إخباري أو إعلامي",
-        needsCheck: false
-      };
+    if (/news|press|newspaper|media|daily|turkey|arabic|aljazeera|bbc|reuters|cnn/i.test(domain)) {
+      return { type: "موقع إخباري أو إعلامي", needsCheck: false };
     }
-
-    return {
-      type: "موقع إلكتروني",
-      needsCheck: false
-    };
+    return { type: "موقع إلكتروني", needsCheck: false };
   }
 
   function getRelevance(score) {
@@ -483,15 +437,12 @@ function displayResults(results, answerText) {
   if (answerText) {
     const summaryCard = document.createElement("div");
     summaryCard.className = "nexora-summary-card";
-
     const label = document.createElement("div");
     label.className = "nexora-card-label";
     label.textContent = "✦ ملخص الإجابة";
-
     const summary = document.createElement("p");
     summary.className = "search-summary";
     summary.textContent = answerText;
-
     summaryCard.append(label, summary);
     nexoraOutput.appendChild(summaryCard);
   }
@@ -503,41 +454,19 @@ function displayResults(results, answerText) {
     return;
   }
 
-  const validResults = results
-    .filter(function(item) {
-      if (!item.url) return false;
-
-      try {
-        const url = new URL(item.url);
-        return url.protocol === "https:" || url.protocol === "http:";
-      } catch {
-        return false;
-      }
-    })
-    .map(function(item, originalIndex) {
-      const score = Math.max(
-        0,
-        Math.min(1, Number(item.score) || 0)
-      );
-
+  const validResults = results.filter(item => {
+    if (!item.url) return false;
+    try {
       const url = new URL(item.url);
-      const domain = url.hostname.replace(/^www\./, "");
-      const source = getSourceType(domain);
-
-      return {
-        ...item,
-        score,
-        domain,
-        relevance: getRelevance(score),
-        sourceType: source.type,
-        needsCheck: source.needsCheck,
-        originalIndex
-      };
-    })
-    .sort(function(a, b) {
-      return b.score - a.score ||
-        a.originalIndex - b.originalIndex;
-    });
+      return url.protocol === "https:" || url.protocol === "http:";
+    } catch { return false; }
+  }).map(function(item, originalIndex) {
+    const score = Math.max(0, Math.min(1, Number(item.score) || 0));
+    const url = new URL(item.url);
+    const domain = url.hostname.replace(/^www\./, "");
+    const source = getSourceType(domain);
+    return { ...item, score, domain, relevance: getRelevance(score), sourceType: source.type, needsCheck: source.needsCheck, originalIndex };
+  }).sort((a, b) => b.score - a.score || a.originalIndex - b.originalIndex);
 
   if (validResults.length === 0) {
     const message = document.createElement("p");
@@ -546,44 +475,30 @@ function displayResults(results, answerText) {
     return;
   }
 
-  nexoraOutput.appendChild(
-    createSectionTitle(
-      "المراجع والمصادر",
-      "مصنفة حسب درجة ارتباطها بموضوع البحث"
-    )
-  );
-
+  nexoraOutput.appendChild(createSectionTitle("المراجع والمصادر", "مصنفة حسب درجة ارتباطها بموضوع البحث"));
   const referencesContainer = document.createElement("div");
   referencesContainer.className = "nexora-references";
 
   validResults.forEach(function(item, index) {
     const url = new URL(item.url);
-
     const card = document.createElement("article");
     card.className = "nexora-reference-card";
 
     const top = document.createElement("div");
     top.className = "nexora-reference-top";
-
     const number = document.createElement("span");
     number.className = "nexora-reference-number";
     number.textContent = String(index + 1).padStart(2, "0");
 
     const site = document.createElement("div");
     site.className = "nexora-reference-site";
-
     const favicon = document.createElement("img");
     favicon.className = "nexora-favicon";
-    favicon.src =
-      "https://www.google.com/s2/favicons?domain=" +
-      encodeURIComponent(item.domain) +
-      "&sz=64";
+    favicon.src = "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(item.domain) + "&sz=64";
     favicon.alt = "";
     favicon.loading = "lazy";
-
     const domainName = document.createElement("span");
     domainName.textContent = item.domain;
-
     site.append(favicon, domainName);
     top.append(number, site);
 
@@ -593,15 +508,12 @@ function displayResults(results, answerText) {
 
     const classification = document.createElement("div");
     classification.className = "nexora-source-classification";
-
     const relevanceTag = document.createElement("span");
     relevanceTag.className = "nexora-source-label";
     relevanceTag.textContent = item.relevance;
-
     const typeTag = document.createElement("span");
     typeTag.className = "nexora-source-label";
     typeTag.textContent = item.sourceType;
-
     classification.append(relevanceTag, typeTag);
 
     if (item.needsCheck) {
@@ -613,18 +525,14 @@ function displayResults(results, answerText) {
 
     const description = document.createElement("p");
     description.className = "nexora-reference-description";
-    description.textContent =
-      item.content || "لا يتوفر وصف إضافي لهذا المصدر.";
+    description.textContent = item.content || "لا يتوفر وصف إضافي لهذا المصدر.";
 
     const relevance = document.createElement("div");
     relevance.className = "nexora-relevance";
-
     const relevanceLabel = document.createElement("span");
     relevanceLabel.textContent = "درجة الصلة بالبحث";
-
     const score = document.createElement("strong");
     score.textContent = Math.round(item.score * 100) + "%";
-
     relevance.append(relevanceLabel, score);
 
     const link = document.createElement("a");
@@ -634,192 +542,194 @@ function displayResults(results, answerText) {
     link.rel = "noopener noreferrer";
     link.textContent = "قراءة المصدر ↗";
 
-    card.append(
-      top,
-      title,
-      classification,
-      description,
-      relevance,
-      link
-    );
-
+    card.append(top, title, classification, description, relevance, link);
     referencesContainer.appendChild(card);
   });
-
   nexoraOutput.appendChild(referencesContainer);
 
-  nexoraOutput.appendChild(
-    createSectionTitle(
-      "تفاصيل نتائج البحث",
-      "جميع المقتطفات الإضافية من الصفحات التي عثرنا عليها"
-    )
-  );
-
+  nexoraOutput.appendChild(createSectionTitle("تفاصيل نتائج البحث", "جميع المقتطفات الإضافية من الصفحات التي عثرنا عليها"));
   validResults.forEach(function(item) {
     const card = document.createElement("div");
     card.className = "result-item";
-
     const title = document.createElement("h3");
     title.textContent = item.title || "نتيجة بحث";
-
     const content = document.createElement("p");
     content.className = "result-description";
-    content.textContent =
-      item.content || "لا يتوفر وصف لهذه النتيجة.";
-
+    content.textContent = item.content || "لا يتوفر وصف لهذه النتيجة.";
     const link = document.createElement("a");
     link.className = "result-link";
     link.href = item.url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.textContent = "زيارة المصدر ↗";
-
     card.append(title, content, link);
     nexoraOutput.appendChild(card);
   });
 }
 
-
-// =====================================
-// SEARCH REQUEST
-// =====================================
-
-if (nexoraForm && nexoraInput && nexoraOutput) {
-
-  nexoraForm.addEventListener(
-    "submit",
-    async function(event) {
-
-      event.preventDefault();
-
-      const query = nexoraInput.value.trim();
-
-      if (!query) {
-        nexoraOutput.textContent =
-          "اكتبي كلمة البحث أولاً.";
-        return;
-      }
-
-      searchButton.disabled = true;
-      searchButton.textContent = "جاري البحث...";
-
-      nexoraOutput.textContent =
-        "جاري البحث في NEXORA...";
-
-      try {
-        const response = await fetch(
-          NEXORA_FUNCTION_URL,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "apikey": SUPABASE_KEY,
-              "Authorization": "Bearer " + SUPABASE_KEY
-            },
-            body: JSON.stringify({
-              query: query
-            })
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            data.error || data.message || "فشل البحث"
-          );
-        }
-
-        let results =
-          data.results ||
-          data.data?.results ||
-          [];
-
-        if (!Array.isArray(results)) {
-          results = [];
-        }
-
-        if (
-          results.length === 0 &&
-          (data.title || data.content)
-        ) {
-          results = [data];
-        }
-
-        displayResults(results, data.answer);
-
-        await saveSearch(query);
-
-      } catch (error) {
-        console.error("NEXORA Search Error:", error);
-
-        nexoraOutput.textContent =
-          "حدث خطأ أثناء البحث. يرجى المحاولة مرة أخرى.";
-
-      } finally {
-        searchButton.disabled = false;
-        searchButton.textContent = "بحث";
-      }
-
-    }
-  );
-
-} else {
-  console.error("NEXORA: Search elements not found.");
-}
-
-
-// =====================================
-// NEXORA - CONTINUOUS AI CHAT
-// =====================================
-
-const NEXORA_AI_URL =
-  "https://zzktoyvfvlulizbkxeeo.supabase.co/functions/v1/nexora-ai";
-
-const chatForm = document.getElementById("chatForm");
-const questionInput = document.getElementById("question");
-const chatWindow = document.getElementById("chatWindow");
-const chatSendButton = document.getElementById("chatSendButton");
-const clearChatButton = document.getElementById("clearChatButton");
-
-let conversationHistory = [];
-
-function addChatMessage(text, role) {
-  const messageElement = document.createElement("div");
-  messageElement.className = "chat-message " + role;
-  messageElement.textContent = text;
-
-  chatWindow.appendChild(messageElement);
-  chatWindow.scrollTop = chatWindow.scrollHeight;
-
-  return messageElement;
-}
-
-function setChatBusy(isBusy) {
-  chatSendButton.disabled = isBusy;
-  questionInput.disabled = isBusy;
-  chatSendButton.textContent =
-    isBusy ? "جاري التفكير..." : "إرسال";
-}
-
-async function askAssistant() {
-  const question = questionInput.value.trim();
-
-  if (!question || chatSendButton.disabled) {
+nexoraForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const query = nexoraInput.value.trim();
+  if (!query) {
+    nexoraOutput.textContent = "اكتبي كلمة البحث أولاً.";
     return;
   }
+  searchButton.disabled = true;
+  searchButton.textContent = "جاري البحث...";
+  nexoraOutput.textContent = "جاري البحث في NEXORA...";
+  try {
+    const response = await fetch(NEXORA_FUNCTION_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY
+      },
+      body: JSON.stringify({ query: query })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || data.message || "فشل البحث");
+    let results = data.results || data.data?.results || [];
+    if (!Array.isArray(results)) results = [];
+    if (results.length === 0 && (data.title || data.content)) results = [data];
+    displayResults(results, data.answer);
+    await saveSearch(query);
+  } catch (error) {
+    console.error("NEXORA Search Error:", error);
+    nexoraOutput.textContent = "حدث خطأ أثناء البحث. يرجى المحاولة مرة أخرى.";
+  } finally {
+    searchButton.disabled = false;
+    searchButton.textContent = "بحث";
+  }
+});
 
-  const previousHistory = conversationHistory.slice();
+// =====================================
+// NEXORA AI - MULTI CONVERSATION CHAT
+// =====================================
+const STORAGE_KEY = "nexora_chat_conversations_v1";
+let conversations = [];
+let activeConversationId = null;
+let isChatBusy = false;
+
+function makeId() {
+  return "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+}
+function loadConversations() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (Array.isArray(saved)) conversations = saved;
+  } catch (error) {
+    console.warn("NEXORA: Could not load saved chats.", error);
+    conversations = [];
+  }
+}
+function saveConversations() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
+  } catch (error) {
+    console.warn("NEXORA: Could not save chats in this browser.", error);
+  }
+}
+function createConversation() {
+  const conversation = {
+    id: makeId(),
+    title: "محادثة جديدة",
+    history: [],
+    messages: []
+  };
+  conversations.unshift(conversation);
+  activeConversationId = conversation.id;
+  saveConversations();
+  renderConversationList();
+  renderActiveConversation();
+  closeMobileSidebar();
+  questionInput.focus();
+}
+function getActiveConversation() {
+  return conversations.find(item => item.id === activeConversationId) || null;
+}
+function renderConversationList() {
+  conversationList.textContent = "";
+  conversations.forEach(function(conversation) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "conversation-item" + (conversation.id === activeConversationId ? " active" : "");
+    button.textContent = conversation.title || "محادثة جديدة";
+    button.title = button.textContent;
+    button.addEventListener("click", function() {
+      if (isChatBusy) return;
+      activeConversationId = conversation.id;
+      renderConversationList();
+      renderActiveConversation();
+      closeMobileSidebar();
+    });
+    conversationList.appendChild(button);
+  });
+}
+function renderActiveConversation() {
+  chatWindow.textContent = "";
+  const conversation = getActiveConversation();
+  const hasMessages = !!(conversation && conversation.messages.length);
+  chatWelcome.style.display = hasMessages ? "none" : "flex";
+  if (conversation) {
+    conversation.messages.forEach(message => addChatMessage(message.text, message.role, false));
+  }
+  scrollChatToBottom();
+}
+function addChatMessage(text, role, save = true) {
+  const row = document.createElement("div");
+  row.className = "chat-message-row " + role;
+  const avatar = document.createElement("div");
+  avatar.className = "message-avatar";
+  avatar.textContent = role === "user" ? "أنت" : (role === "status" ? "…" : "✦");
+  const bubble = document.createElement("div");
+  bubble.className = "chat-bubble";
+  bubble.textContent = text;
+  row.append(avatar, bubble);
+  chatWindow.appendChild(row);
+  chatWelcome.style.display = "none";
+  scrollChatToBottom();
+  if (save && role !== "status") {
+    const conversation = getActiveConversation();
+    if (conversation) {
+      conversation.messages.push({ text, role });
+      saveConversations();
+    }
+  }
+  return row;
+}
+function scrollChatToBottom() {
+  chatContent.scrollTop = chatContent.scrollHeight;
+}
+function setChatBusy(busy) {
+  isChatBusy = busy;
+  chatSendButton.disabled = busy;
+  questionInput.disabled = busy;
+  chatSendButton.textContent = busy ? "…" : "↑";
+}
+function updateConversationTitle(question) {
+  const conversation = getActiveConversation();
+  if (conversation && conversation.title === "محادثة جديدة") {
+    conversation.title = question.length > 27 ? question.slice(0, 27) + "…" : question;
+    renderConversationList();
+    saveConversations();
+  }
+}
+async function askAssistant() {
+  const question = questionInput.value.trim();
+  if (!question || isChatBusy) return;
+
+  if (!activeConversationId || !getActiveConversation()) createConversation();
+  const conversation = getActiveConversation();
+  const previousHistory = conversation.history.slice();
 
   addChatMessage(question, "user");
-
+  updateConversationTitle(question);
   questionInput.value = "";
+  questionInput.style.height = "auto";
   setChatBusy(true);
 
-  const waitingMessage = addChatMessage(
-    "NEXORA يفكر الآن...",
-    "status"
-  );
+  const waitingRow = addChatMessage("NEXORA يفكر الآن...", "status", false);
 
   try {
     const response = await fetch(NEXORA_AI_URL, {
@@ -834,37 +744,23 @@ async function askAssistant() {
         history: previousHistory
       })
     });
-
     const data = await response.json();
-
     if (!response.ok || !data.success) {
-      throw new Error(
-        data.error || "تعذر الحصول على الإجابة."
-      );
+      throw new Error(data.error || "تعذر الحصول على الإجابة.");
     }
 
-    waitingMessage.remove();
-
-    const answerText =
-      data.answer || "لم تصل إجابة من المساعد.";
-
-    addChatMessage(answerText, "assistant");
-
-    conversationHistory.push(
+    waitingRow.remove();
+    const answerText = data.answer || "لم تصل إجابة من المساعد.";
+    addChatMessage(answerText, "ai");
+    conversation.history.push(
       { role: "user", text: question },
       { role: "model", text: answerText }
     );
-
+    saveConversations();
   } catch (error) {
     console.error("NEXORA AI Error:", error);
-
-    waitingMessage.remove();
-
-    addChatMessage(
-      "عذراً، حدث خطأ أثناء الاتصال بالمساعد الذكي. يمكنك المحاولة مرة أخرى.",
-      "status"
-    );
-
+    waitingRow.remove();
+    addChatMessage("عذراً، حدث خطأ أثناء الاتصال بالمساعد الذكي. يمكنك المحاولة مرة أخرى.", "status");
   } finally {
     setChatBusy(false);
     questionInput.focus();
@@ -875,20 +771,29 @@ chatForm.addEventListener("submit", function(event) {
   event.preventDefault();
   askAssistant();
 });
-
+questionInput.addEventListener("input", function() {
+  this.style.height = "auto";
+  this.style.height = Math.min(this.scrollHeight, 150) + "px";
+});
+questionInput.addEventListener("keydown", function(event) {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    chatForm.requestSubmit();
+  }
+});
 clearChatButton.addEventListener("click", function() {
-  conversationHistory = [];
-  chatWindow.textContent = "";
-
-  addChatMessage(
-    "بدأنا محادثة جديدة! كيف يمكنني مساعدتك؟",
-    "assistant"
-  );
-
-  questionInput.focus();
+  if (isChatBusy) return;
+  createConversation();
 });
 
+loadConversations();
+if (conversations.length) {
+  activeConversationId = conversations[0].id;
+  renderConversationList();
+  renderActiveConversation();
+} else {
+  renderConversationList();
+}
 </script>
-
 </body>
 </html>
