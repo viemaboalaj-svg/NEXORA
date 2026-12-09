@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -245,6 +246,50 @@ footer { text-align: center; padding: 35px; color: #999; }
   .chat-welcome { min-height: 42vh; }
   .chat-welcome h1 { font-size: 25px; }
 }
+
+/* NEXORA STUDIO - نفس ألوان المساعد */
+.studio-launcher-wrap { max-width:850px; margin:-42px auto 70px; padding:0 15px; }
+.studio-launcher { width:100%; text-align:right; display:flex; align-items:center; gap:18px; padding:23px; border-radius:22px; border:1px solid #e8def8; color:var(--ink); background:linear-gradient(115deg,#fff 0%,#f8f3ff 55%,#eee4ff 100%); box-shadow:0 14px 40px #54279b12; transition:.2s ease; }
+.studio-launcher:hover { transform:translateY(-3px); box-shadow:0 18px 45px #54279b20; }
+.studio-launcher .launcher-icon { background:linear-gradient(145deg,#9b70e8,#54269c); }
+.studio-launcher .launcher-copy strong { color:#4c287e; }
+.studio-launcher .launcher-copy span { color:#766b86; }
+.studio-launcher .launcher-arrow { color:var(--purple); }
+.studio-page { display:none; position:fixed; inset:0; z-index:1100; overflow-y:auto; background:var(--dark); color:#f7f2ff; }
+.studio-page.is-open { display:block; }
+.studio-topbar { min-height:66px; padding:13px 5%; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #30273e; background:#1b1627; position:sticky; top:0; z-index:2; }
+.studio-brand { color:#d8c5ff; font-size:21px; font-weight:bold; letter-spacing:1px; }
+.studio-brand small { display:block; color:#8f829f; font-size:10px; letter-spacing:2px; margin-top:4px; }
+.studio-shell { max-width:900px; margin:0 auto; padding:38px 20px 70px; }
+.studio-heading { text-align:center; margin-bottom:28px; }
+.studio-heading h1 { color:#f7f1ff; font-size:clamp(27px,4vw,36px); margin:0 0 12px; }
+.studio-heading p { color:#a99db9; line-height:1.8; margin:0; }
+.studio-tabs { display:flex; justify-content:center; gap:10px; margin:25px 0; flex-wrap:wrap; }
+.studio-tab { border:1px solid #514064; background:#292238; color:#d8c9ec; border-radius:14px; padding:12px 23px; }
+.studio-tab.active { background:linear-gradient(135deg,#7040b6,#573092); border-color:#9b76d5; color:#fff; }
+.studio-panel { max-width:760px; margin:0 auto; padding:25px; border:1px solid #3a304a; border-radius:22px; background:#211b30; box-shadow:0 16px 45px #0003; }
+.studio-panel h2 { color:#eee5fb; font-size:20px; margin:0 0 9px; }
+.studio-hint { color:#a99db9; line-height:1.8; font-size:14px; margin:0 0 18px; }
+.studio-field-label { display:block; color:#d8c9ec; margin:17px 0 9px; font-size:14px; }
+.studio-panel textarea { width:100%; min-height:120px; resize:vertical; border:1px solid #514064; border-radius:14px; padding:14px; outline:none; background:#292238; color:#fff; font:inherit; line-height:1.8; }
+.studio-panel textarea:focus { border-color:#9b76d5; box-shadow:0 0 0 3px #8c60ce20; }
+.studio-panel textarea::placeholder { color:#9c90ac; }
+.studio-upload { display:block; border:1px dashed #8064a6; border-radius:16px; padding:23px; text-align:center; color:#d8c9ec; background:#292238; cursor:pointer; line-height:1.8; }
+.studio-upload input { display:none; }
+.studio-preview { display:none; margin-top:15px; text-align:center; }
+.studio-preview img { max-width:100%; max-height:320px; border-radius:15px; border:1px solid #514064; }
+.studio-remove { display:block; margin:10px auto 0; border:0; background:transparent; color:#c6a8ff; cursor:pointer; }
+.studio-submit { width:100%; margin-top:18px; padding:14px; border:0; border-radius:14px; background:linear-gradient(135deg,#a77bec,#7139c9); color:#fff; font-weight:bold; }
+.studio-submit:disabled { opacity:.55; cursor:not-allowed; }
+.studio-notice { margin-top:15px; padding:13px 15px; border:1px solid #514064; border-radius:12px; color:#b9a9d1; background:#292238; font-size:13px; line-height:1.8; }
+.studio-hidden { display:none !important; }
+@media(max-width:700px) {
+  .studio-launcher-wrap { margin:-35px auto 55px; }
+  .studio-launcher { padding:17px; gap:12px; }
+  .studio-shell { padding:28px 13px 50px; }
+  .studio-panel { padding:18px; }
+  .studio-heading h1 { font-size:27px; }
+}
 </style>
 </head>
 <body>
@@ -276,9 +321,19 @@ footer { text-align: center; padding: 35px; color: #999; }
     </button>
   </section>
 
+  <section class="studio-launcher-wrap">
+    <button type="button" class="assistant-launcher studio-launcher" id="openStudioButton">
+      <span class="launcher-icon">✧</span>
+      <span class="launcher-copy">
+        <strong>NEXORA STUDIO · استوديو الصور</strong>
+        <span>مساحة إبداعية لتوليد الصور وتعديلها عندما يتم ربط خدمة الصور.</span>
+      </span>
+      <span class="launcher-arrow">←</span>
+    </button>
+  </section>
+
   <footer>© 2026 NEXORA - All Rights Reserved</footer>
 </main>
-
 <!-- Full chat page -->
 <section class="chat-page" id="nexoraChatPage" aria-label="محادثة NEXORA AI">
   <aside class="chat-sidebar" id="chatSidebar">
@@ -328,6 +383,72 @@ footer { text-align: center; padding: 35px; color: #999; }
   </main>
 </section>
 
+<!-- NEXORA STUDIO -->
+<section class="studio-page" id="nexoraStudioPage" aria-label="استوديو NEXORA">
+  <div class="studio-topbar">
+    <div class="studio-brand">
+      NEXORA STUDIO
+      <small>CREATIVE SPACE</small>
+    </div>
+    <button type="button" class="icon-button" id="closeStudioButton" aria-label="العودة">×</button>
+  </div>
+
+  <div class="studio-shell">
+    <div class="studio-heading">
+      <h1>استوديو NEXORA</h1>
+      <p>مساحتك الإبداعية لتصميم الصور وتعديلها.</p>
+    </div>
+
+    <div class="studio-tabs">
+      <button type="button" class="studio-tab active" id="generateTab">✧ توليد صورة</button>
+      <button type="button" class="studio-tab" id="editTab">✎ تعديل صورة</button>
+    </div>
+
+    <div class="studio-panel" id="generatePanel">
+      <h2>إنشاء صورة جديدة</h2>
+      <p class="studio-hint">اكتبي وصف الصورة التي تريدين إنشاءها، بالتفاصيل التي تتخيلينها.</p>
+
+      <label class="studio-field-label" for="imagePrompt">وصف الصورة</label>
+      <textarea id="imagePrompt" placeholder="مثلاً: صمّم صورة لمنظر طبيعي خيالي وقت الغروب، بإضاءة سينمائية وتفاصيل واقعية..."></textarea>
+
+      <button type="button" class="studio-submit" id="generateImageButton" disabled>
+        إنشاء الصورة
+      </button>
+
+      <div class="studio-notice">
+        واجهة التوليد جاهزة، لكن إنشاء الصور لن يعمل قبل ربط خدمة توليد صور بالمنصة.
+      </div>
+    </div>
+
+    <div class="studio-panel studio-hidden" id="editPanel">
+      <h2>تعديل صورة</h2>
+      <p class="studio-hint">ارفعي صورة من جهازك، ثم اكتبي التعديلات التي تريدينها.</p>
+
+      <label class="studio-upload" for="editImageInput">
+        <span>＋</span><br>
+        اختاري صورة من جهازك
+        <input type="file" id="editImageInput" accept="image/*">
+      </label>
+
+      <div class="studio-preview" id="studioPreview">
+        <img id="studioPreviewImage" alt="معاينة الصورة المختارة">
+        <button type="button" class="studio-remove" id="removeStudioImage">إزالة الصورة</button>
+      </div>
+
+      <label class="studio-field-label" for="editPrompt">ما التعديلات التي تريدينها؟</label>
+      <textarea id="editPrompt" placeholder="مثلاً: غيّر لون الملابس، حسّن الإضاءة، غيّر الخلفية مع الحفاظ على ملامح الوجه كما هي..."></textarea>
+
+      <button type="button" class="studio-submit" id="editImageButton" disabled>
+        تطبيق التعديلات
+      </button>
+
+      <div class="studio-notice">
+        يمكنك اختيار الصورة وكتابة وصف التعديل الآن. تنفيذ التعديل يحتاج إلى ربط خدمة معالجة الصور.
+      </div>
+    </div>
+  </div>
+</section>
+
 <script>
 // =====================================
 // NEXORA - SUPABASE CONFIGURATION
@@ -362,6 +483,7 @@ function closeAssistant() {
   document.body.style.overflow = "";
   closeMobileSidebar();
 }
+
 document.getElementById("openAssistantButton").addEventListener("click", openAssistant);
 document.getElementById("closeAssistantButton").addEventListener("click", closeAssistant);
 document.getElementById("backToSearchButton").addEventListener("click", closeAssistant);
@@ -373,6 +495,74 @@ document.getElementById("toggleSidebarButton").addEventListener("click", functio
   chatPage.classList.toggle("sidebar-open");
 });
 document.getElementById("chatOverlay").addEventListener("click", closeMobileSidebar);
+
+// =====================================
+// NEXORA STUDIO NAVIGATION
+// =====================================
+const studioPage = document.getElementById("nexoraStudioPage");
+
+document.getElementById("openStudioButton").addEventListener("click", function() {
+  studioPage.classList.add("is-open");
+  document.body.style.overflow = "hidden";
+});
+
+document.getElementById("closeStudioButton").addEventListener("click", function() {
+  studioPage.classList.remove("is-open");
+  document.body.style.overflow = "";
+});
+
+// Studio tabs
+const generateTab = document.getElementById("generateTab");
+const editTab = document.getElementById("editTab");
+const generatePanel = document.getElementById("generatePanel");
+const editPanel = document.getElementById("editPanel");
+
+generateTab.addEventListener("click", function() {
+  generateTab.classList.add("active");
+  editTab.classList.remove("active");
+  generatePanel.classList.remove("studio-hidden");
+  editPanel.classList.add("studio-hidden");
+});
+
+editTab.addEventListener("click", function() {
+  editTab.classList.add("active");
+  generateTab.classList.remove("active");
+  editPanel.classList.remove("studio-hidden");
+  generatePanel.classList.add("studio-hidden");
+});
+
+// Local image preview
+const editImageInput = document.getElementById("editImageInput");
+const studioPreview = document.getElementById("studioPreview");
+const studioPreviewImage = document.getElementById("studioPreviewImage");
+const removeStudioImage = document.getElementById("removeStudioImage");
+
+editImageInput.addEventListener("change", function() {
+  const file = this.files && this.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("يرجى اختيار ملف صورة صالح.");
+    this.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(event) {
+    studioPreviewImage.src = event.target.result;
+    studioPreview.style.display = "block";
+  };
+
+  reader.readAsDataURL(file);
+});
+
+removeStudioImage.addEventListener("click", function() {
+  editImageInput.value = "";
+  studioPreviewImage.removeAttribute("src");
+  studioPreview.style.display = "none";
+});
 
 // =====================================
 // SEARCH ENGINE
@@ -394,6 +584,7 @@ async function saveSearch(query) {
       },
       body: JSON.stringify({ query: query })
     });
+
     if (!response.ok) console.error("NEXORA Save Error:", await response.text());
   } catch (error) {
     console.error("NEXORA Save Error:", error);
@@ -406,10 +597,13 @@ function displayResults(results, answerText) {
   function createSectionTitle(title, subtitle) {
     const section = document.createElement("div");
     section.className = "nexora-section-heading";
+
     const heading = document.createElement("h2");
     heading.textContent = title;
+
     const description = document.createElement("p");
     description.textContent = subtitle;
+
     section.append(heading, description);
     return section;
   }
@@ -418,16 +612,19 @@ function displayResults(results, answerText) {
     if (/(^|\.)facebook\.com$|(^|\.)instagram\.com$|(^|\.)tiktok\.com$|(^|\.)x\.com$|(^|\.)twitter\.com$|(^|\.)youtube\.com$|(^|\.)reddit\.com$/.test(domain)) {
       return { type: "منصة اجتماعية", needsCheck: true };
     }
+
     if (/(^|\.)gov(\.[a-z]{2,})?$|(^|\.)gov\.tr$|(^|\.)edu(\.[a-z]{2,})?$|(^|\.)edu\.tr$/.test(domain)) {
       return { type: "جهة رسمية أو تعليمية", needsCheck: false };
     }
+
     if (/news|press|newspaper|media|daily|turkey|arabic|aljazeera|bbc|reuters|cnn/i.test(domain)) {
       return { type: "موقع إخباري أو إعلامي", needsCheck: false };
     }
+
     return { type: "موقع إلكتروني", needsCheck: false };
   }
 
-    function getRelevance(score) {
+  function getRelevance(score) {
     if (score >= 0.65) return "مرتبط مباشرة";
     if (score >= 0.35) return "مرتبط جزئياً";
     return "مصدر إضافي";
@@ -436,12 +633,15 @@ function displayResults(results, answerText) {
   if (answerText) {
     const summaryCard = document.createElement("div");
     summaryCard.className = "nexora-summary-card";
+
     const label = document.createElement("div");
     label.className = "nexora-card-label";
     label.textContent = "✦ ملخص الإجابة";
+
     const summary = document.createElement("p");
     summary.className = "search-summary";
     summary.textContent = answerText;
+
     summaryCard.append(label, summary);
     nexoraOutput.appendChild(summaryCard);
   }
@@ -455,16 +655,28 @@ function displayResults(results, answerText) {
 
   const validResults = results.filter(item => {
     if (!item.url) return false;
+
     try {
       const url = new URL(item.url);
       return url.protocol === "https:" || url.protocol === "http:";
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }).map(function(item, originalIndex) {
     const score = Math.max(0, Math.min(1, Number(item.score) || 0));
     const url = new URL(item.url);
     const domain = url.hostname.replace(/^www\./, "");
     const source = getSourceType(domain);
-    return { ...item, score, domain, relevance: getRelevance(score), sourceType: source.type, needsCheck: source.needsCheck, originalIndex };
+
+    return {
+      ...item,
+      score,
+      domain,
+      relevance: getRelevance(score),
+      sourceType: source.type,
+      needsCheck: source.needsCheck,
+      originalIndex
+    };
   }).sort((a, b) => b.score - a.score || a.originalIndex - b.originalIndex);
 
   if (validResults.length === 0) {
@@ -474,7 +686,11 @@ function displayResults(results, answerText) {
     return;
   }
 
-  nexoraOutput.appendChild(createSectionTitle("المراجع والمصادر", "مصنفة حسب درجة ارتباطها بموضوع البحث"));
+  nexoraOutput.appendChild(createSectionTitle(
+    "المراجع والمصادر",
+    "مصنفة حسب درجة ارتباطها بموضوع البحث"
+  ));
+
   const referencesContainer = document.createElement("div");
   referencesContainer.className = "nexora-references";
 
@@ -485,19 +701,23 @@ function displayResults(results, answerText) {
 
     const top = document.createElement("div");
     top.className = "nexora-reference-top";
+
     const number = document.createElement("span");
     number.className = "nexora-reference-number";
     number.textContent = String(index + 1).padStart(2, "0");
 
     const site = document.createElement("div");
     site.className = "nexora-reference-site";
+
     const favicon = document.createElement("img");
     favicon.className = "nexora-favicon";
     favicon.src = "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(item.domain) + "&sz=64";
     favicon.alt = "";
     favicon.loading = "lazy";
+
     const domainName = document.createElement("span");
     domainName.textContent = item.domain;
+
     site.append(favicon, domainName);
     top.append(number, site);
 
@@ -507,12 +727,15 @@ function displayResults(results, answerText) {
 
     const classification = document.createElement("div");
     classification.className = "nexora-source-classification";
+
     const relevanceTag = document.createElement("span");
     relevanceTag.className = "nexora-source-label";
     relevanceTag.textContent = item.relevance;
+
     const typeTag = document.createElement("span");
     typeTag.className = "nexora-source-label";
     typeTag.textContent = item.sourceType;
+
     classification.append(relevanceTag, typeTag);
 
     if (item.needsCheck) {
@@ -528,10 +751,13 @@ function displayResults(results, answerText) {
 
     const relevance = document.createElement("div");
     relevance.className = "nexora-relevance";
+
     const relevanceLabel = document.createElement("span");
     relevanceLabel.textContent = "درجة الصلة بالبحث";
+
     const score = document.createElement("strong");
     score.textContent = Math.round(item.score * 100) + "%";
+
     relevance.append(relevanceLabel, score);
 
     const link = document.createElement("a");
@@ -544,38 +770,50 @@ function displayResults(results, answerText) {
     card.append(top, title, classification, description, relevance, link);
     referencesContainer.appendChild(card);
   });
+
   nexoraOutput.appendChild(referencesContainer);
 
-  nexoraOutput.appendChild(createSectionTitle("تفاصيل نتائج البحث", "جميع المقتطفات الإضافية من الصفحات التي عثرنا عليها"));
+  nexoraOutput.appendChild(createSectionTitle(
+    "تفاصيل نتائج البحث",
+    "جميع المقتطفات الإضافية من الصفحات التي عثرنا عليها"
+  ));
+
   validResults.forEach(function(item) {
     const card = document.createElement("div");
     card.className = "result-item";
+
     const title = document.createElement("h3");
     title.textContent = item.title || "نتيجة بحث";
+
     const content = document.createElement("p");
     content.className = "result-description";
     content.textContent = item.content || "لا يتوفر وصف لهذه النتيجة.";
+
     const link = document.createElement("a");
     link.className = "result-link";
     link.href = item.url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.textContent = "زيارة المصدر ↗";
+
     card.append(title, content, link);
     nexoraOutput.appendChild(card);
   });
 }
-
 nexoraForm.addEventListener("submit", async function(event) {
   event.preventDefault();
+
   const query = nexoraInput.value.trim();
+
   if (!query) {
     nexoraOutput.textContent = "اكتبي كلمة البحث أولاً.";
     return;
   }
+
   searchButton.disabled = true;
   searchButton.textContent = "جاري البحث...";
   nexoraOutput.textContent = "جاري البحث في NEXORA...";
+
   try {
     const response = await fetch(NEXORA_FUNCTION_URL, {
       method: "POST",
@@ -586,24 +824,29 @@ nexoraForm.addEventListener("submit", async function(event) {
       },
       body: JSON.stringify({ query: query })
     });
+
     const data = await response.json();
+
     if (!response.ok || !data.success) {
       throw new Error(data.error || "حدث خطأ أثناء البحث.");
     }
+
     await saveSearch(query);
     displayResults(data.results || [], data.answer || data.summary || "");
+
   } catch (error) {
     console.error("NEXORA Search Error:", error);
     nexoraOutput.textContent = "عذراً، تعذر تنفيذ البحث حالياً. حاولي مرة أخرى.";
+
   } finally {
     searchButton.disabled = false;
     searchButton.textContent = "بحث";
   }
 });
-  // =====================================
+
+// =====================================
 // CHAT CONVERSATIONS
 // =====================================
-
 const STORAGE_KEY = "nexora_conversations_v1";
 
 let conversations = [];
@@ -618,6 +861,7 @@ function loadConversations() {
     if (!Array.isArray(conversations)) {
       conversations = [];
     }
+
   } catch (error) {
     console.error("NEXORA Storage Error:", error);
     conversations = [];
@@ -637,6 +881,7 @@ function saveConversations() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
     renderConversationList();
+
   } catch (error) {
     console.error("NEXORA Save Conversations Error:", error);
   }
@@ -706,7 +951,6 @@ function renderConversationList() {
 // =====================================
 // DISPLAY CHAT MESSAGES
 // =====================================
-
 function addChatMessage(message, type, shouldScroll = true) {
   const row = document.createElement("div");
   row.className = "chat-message-row " + type;
@@ -768,14 +1012,12 @@ function setChatBusy(busy) {
   isChatBusy = busy;
   chatSendButton.disabled = busy;
   questionInput.disabled = busy;
-
   chatSendButton.textContent = busy ? "…" : "↑";
 }
 
 // =====================================
 // START A NEW CHAT
 // =====================================
-
 clearChatButton.addEventListener("click", function() {
   if (isChatBusy) return;
 
@@ -786,7 +1028,6 @@ clearChatButton.addEventListener("click", function() {
 // =====================================
 // AUTO RESIZE MESSAGE INPUT
 // =====================================
-
 questionInput.addEventListener("input", function() {
   this.style.height = "auto";
   this.style.height = Math.min(this.scrollHeight, 150) + "px";
@@ -795,7 +1036,6 @@ questionInput.addEventListener("input", function() {
 // =====================================
 // SEND MESSAGE WITH ENTER
 // =====================================
-
 chatForm.addEventListener("submit", function(event) {
   event.preventDefault();
   askAssistant();
@@ -810,10 +1050,10 @@ questionInput.addEventListener("keydown", function(event) {
     }
   }
 });
-  // =====================================
+
+// =====================================
 // NEXORA AI - SEARCH + CHAT
 // =====================================
-
 async function askAssistant() {
   const question = questionInput.value.trim();
 
@@ -884,11 +1124,13 @@ async function askAssistant() {
                   parsedUrl.protocol === "https:" ||
                   parsedUrl.protocol === "http:"
                 );
+
               } catch {
                 return false;
               }
             });
         }
+
       } else {
         console.warn("NEXORA Search Error:", searchData);
       }
@@ -959,9 +1201,8 @@ async function askAssistant() {
 // =====================================
 // INITIALIZE NEXORA
 // =====================================
-
 loadConversations();
 
 </script>
 </body>
-</html>
+</html>  
