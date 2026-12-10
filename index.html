@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -411,12 +411,12 @@ footer { text-align: center; padding: 35px; color: #999; }
       <label class="studio-field-label" for="imagePrompt">وصف الصورة</label>
       <textarea id="imagePrompt" placeholder="مثلاً: صمّم صورة لمنظر طبيعي خيالي وقت الغروب، بإضاءة سينمائية وتفاصيل واقعية..."></textarea>
 
-      <button type="button" class="studio-submit" id="generateImageButton" disabled>
+      <button type="button" class="studio-submit" id="generateImageButton">
         إنشاء الصورة
       </button>
 
       <div class="studio-notice">
-        واجهة التوليد جاهزة، لكن إنشاء الصور لن يعمل قبل ربط خدمة توليد صور بالمنصة.
+        خدمة توليد الصور متصلة بـ NEXORA. قد يستغرق إنشاء الصورة بعض الوقت حسب الوصف والضغط على الخدمة.
       </div>
     </div>
 
@@ -438,12 +438,12 @@ footer { text-align: center; padding: 35px; color: #999; }
       <label class="studio-field-label" for="editPrompt">ما التعديلات التي تريدينها؟</label>
       <textarea id="editPrompt" placeholder="مثلاً: غيّر لون الملابس، حسّن الإضاءة، غيّر الخلفية مع الحفاظ على ملامح الوجه كما هي..."></textarea>
 
-      <button type="button" class="studio-submit" id="editImageButton" disabled>
+      <button type="button" class="studio-submit" id="editImageButton">
         تطبيق التعديلات
       </button>
 
       <div class="studio-notice">
-        يمكنك اختيار الصورة وكتابة وصف التعديل الآن. تنفيذ التعديل يحتاج إلى ربط خدمة معالجة الصور.
+        ارفعي الصورة واكتبي التعديل المطلوب. تختلف نتيجة التعديل حسب نوع الصورة ومدى دعم الخدمة للتغيير المطلوب.
       </div>
     </div>
   </div>
@@ -1197,6 +1197,157 @@ async function askAssistant() {
     questionInput.focus();
   }
 }
+
+
+// =====================================
+// NEXORA STUDIO - IMAGE AI CONNECTION
+// =====================================
+const NEXORA_IMAGE_URL =
+  "https://nexora-image-ai.viemaboalaj.workers.dev";
+
+const imagePrompt = document.getElementById("imagePrompt");
+const editPrompt = document.getElementById("editPrompt");
+const generateImageButton = document.getElementById("generateImageButton");
+const editImageButton = document.getElementById("editImageButton");
+
+function showStudioResult(panel, imageUrl) {
+  let resultBox = panel.querySelector(".studio-result");
+
+  if (!resultBox) {
+    resultBox = document.createElement("div");
+    resultBox.className = "studio-result";
+    resultBox.style.cssText =
+      "margin-top:22px;text-align:center;color:#eee5fb;";
+    panel.appendChild(resultBox);
+  }
+
+  resultBox.textContent = "";
+
+  const title = document.createElement("h3");
+  title.textContent = "✦ النتيجة جاهزة";
+
+  const image = document.createElement("img");
+  image.src = imageUrl;
+  image.alt = "صورة من إنشاء NEXORA";
+  image.style.cssText =
+    "display:block;width:100%;max-width:600px;max-height:600px;object-fit:contain;margin:15px auto;border-radius:16px;border:1px solid #514064;";
+
+  const download = document.createElement("a");
+  download.href = imageUrl;
+  download.download = "NEXORA-image.png";
+  download.textContent = "تحميل الصورة";
+  download.style.cssText =
+    "display:inline-block;margin-top:12px;padding:12px 25px;border-radius:12px;background:#7139c9;color:white;text-decoration:none;font-weight:bold;";
+
+  resultBox.append(title, image, download);
+}
+
+async function generateNexoraImage() {
+  const prompt = imagePrompt.value.trim();
+
+  if (!prompt) {
+    alert("اكتبي وصف الصورة أولاً.");
+    imagePrompt.focus();
+    return;
+  }
+
+  generateImageButton.disabled = true;
+  generateImageButton.textContent = "جاري إنشاء الصورة...";
+
+  try {
+    const response = await fetch(NEXORA_IMAGE_URL + "/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success || !data.image) {
+      throw new Error(data.error || "تعذر إنشاء الصورة.");
+    }
+
+    showStudioResult(generatePanel, data.image);
+
+  } catch (error) {
+    console.error("NEXORA Image Generation Error:", error);
+    alert(error.message || "تعذر الاتصال بخدمة الصور.");
+
+  } finally {
+    generateImageButton.disabled = false;
+    generateImageButton.textContent = "إنشاء الصورة";
+  }
+}
+
+async function editNexoraImage() {
+  const file = editImageInput.files && editImageInput.files[0];
+  const prompt = editPrompt.value.trim();
+
+  if (!file) {
+    alert("اختاري صورة أولاً.");
+    return;
+  }
+
+  if (!prompt) {
+    alert("اكتبي التعديلات المطلوبة.");
+    editPrompt.focus();
+    return;
+  }
+
+  if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+    alert("اختاري صورة بصيغة PNG أو JPG أو WEBP.");
+    return;
+  }
+
+  if (file.size > 3 * 1024 * 1024) {
+    alert("حجم الصورة كبير. اختاري صورة أصغر من 3 ميغابايت.");
+    return;
+  }
+
+  editImageButton.disabled = true;
+  editImageButton.textContent = "جاري تعديل الصورة...";
+
+  try {
+    const imageBase64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("تعذرت قراءة الصورة."));
+
+      reader.readAsDataURL(file);
+    });
+
+    const response = await fetch(NEXORA_IMAGE_URL + "/edit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt,
+        imageBase64,
+        mimeType: file.type
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success || !data.image) {
+      throw new Error(data.error || "تعذر تعديل الصورة.");
+    }
+
+    showStudioResult(editPanel, data.image);
+
+  } catch (error) {
+    console.error("NEXORA Image Editing Error:", error);
+    alert(error.message || "تعذر الاتصال بخدمة تعديل الصور.");
+
+  } finally {
+    editImageButton.disabled = false;
+    editImageButton.textContent = "تطبيق التعديلات";
+  }
+}
+
+generateImageButton.addEventListener("click", generateNexoraImage);
+editImageButton.addEventListener("click", editNexoraImage);
+
 
 // =====================================
 // INITIALIZE NEXORA
