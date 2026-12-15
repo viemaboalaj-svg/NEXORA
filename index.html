@@ -572,26 +572,41 @@ const nexoraInput = document.getElementById("searchInput");
 const nexoraOutput = document.getElementById("searchResults");
 const searchButton = document.getElementById("searchButton");
 
-async function saveSearch(query) {
-  try {
-    const response = await fetch(SUPABASE_URL + "search_queries", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + SUPABASE_KEY,
-        "Prefer": "return=minimal"
-      },
-      body: JSON.stringify({ query: query })
-    });
 
-    if (!response.ok) console.error("NEXORA Save Error:", await response.text());
+async function saveSearch(query, results = []) {
+  try {
+    const rows = results.length
+      ? results.map(item => ({
+          query: query,
+          "result-url": item.url || item.link || "",
+          "result-title": item.title || "",
+          "result-description": item.description || item.snippet || "",
+          source: item.source || ""
+        }))
+      : [{ query: query }];
+
+    const response = await fetch(
+      SUPABASE_URL + "search-queries",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY,
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify(rows)
+      }
+    );
+
+    if (!response.ok) {
+      console.error("NEXORA Save Error:", await response.text());
+    }
   } catch (error) {
     console.error("NEXORA Save Error:", error);
   }
 }
 
-function displayResults(results, answerText) {
   nexoraOutput.textContent = "";
 
   function createSectionTitle(title, subtitle) {
@@ -830,8 +845,7 @@ nexoraForm.addEventListener("submit", async function(event) {
     if (!response.ok || !data.success) {
       throw new Error(data.error || "حدث خطأ أثناء البحث.");
     }
-
-    await saveSearch(query);
+await saveSearch(query, data.results || []);
     displayResults(data.results || [], data.answer || data.summary || "");
 
   } catch (error) {
@@ -1284,7 +1298,7 @@ async function editNexoraImage() {
   const prompt = editPrompt.value.trim();
 
   if (!file) {
-    alert("اختاري صورة أولاً.");
+    alert("اختاري صورة أولا.");
     return;
   }
 
@@ -1311,9 +1325,37 @@ async function editNexoraImage() {
     const imageBase64 = await new Promise((resolve, reject) => {
       const reader = new FileReader();
 
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(new Error("تعذرت قراءة الصورة."));
+      reader.onload = () => {
+        const image = new Image();
 
+        image.onload = () => {
+          const maxDimension = 511;
+          const scale = Math.min(
+            1,
+            maxDimension / image.width,
+            maxDimension / image.height
+          );
+
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(image.width * scale));
+          canvas.height = Math.max(1, Math.round(image.height * scale));
+
+          const context = canvas.getContext("2d");
+
+          if (!context) {
+            reject(new Error("تعذر تجهيز الصورة."));
+            return;
+          }
+
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/png"));
+        };
+
+        image.onerror = () => reject(new Error("تعذرت قراءة الصورة."));
+        image.src = reader.result;
+      };
+
+      reader.onerror = () => reject(new Error("تعذرت قراءة الصورة."));
       reader.readAsDataURL(file);
     });
 
@@ -1323,7 +1365,7 @@ async function editNexoraImage() {
       body: JSON.stringify({
         prompt,
         imageBase64,
-        mimeType: file.type
+        mimeType: "image/png"
       })
     });
 
