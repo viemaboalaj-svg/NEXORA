@@ -606,7 +606,7 @@ async function saveSearch(query, results = []) {
     console.error("NEXORA Save Error:", error);
   }
 }
-
+function displayResults(results, answerText) {
   nexoraOutput.textContent = "";
 
   function createSectionTitle(title, subtitle) {
