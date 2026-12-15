@@ -881,12 +881,8 @@ function loadConversations() {
     conversations = [];
   }
 
-  if (conversations.length > 0) {
-    activeConversationId = conversations[0].id;
-  } else {
-    createConversation();
-  }
 
+  createConversation();
   renderConversationList();
   renderActiveConversation();
 }
