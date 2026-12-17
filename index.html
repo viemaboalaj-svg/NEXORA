@@ -290,49 +290,345 @@ footer { text-align: center; padding: 35px; color: #999; }
   .studio-panel { padding:18px; }
   .studio-heading h1 { font-size:27px; }
 }
+/* NEXORA HOME REDESIGN */
+body {
+  background: #fcfaff;
+}
+.nexora-header {
+  min-height: 78px;
+  padding: 15px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid #eee8f7;
+  background: rgba(255,255,255,.96);
+}
+.nexora-header .logo {
+  font-size: 27px;
+  letter-spacing: 3px;
+}
+.nexora-nav {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+.nexora-nav a {
+  color: #625674;
+  text-decoration: none;
+  font-size: 14px;
+  transition: color .2s;
+}
+.nexora-nav a:hover { color: #7139c9; }
+.nexora-header .header-note {
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+#homePage {
+  min-height: calc(100vh - 78px);
+  background:
+    radial-gradient(ellipse at 50% 10%, #f0e7ff 0%, transparent 48%),
+    linear-gradient(180deg,#fcfaff 0%,#fff 65%);
+}
+#homePage .nexora-hero {
+  padding: 88px 20px 48px;
+}
+.hero-eyebrow, .features-heading > span {
+  color: #9068c9;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+#homePage .nexora-hero h1 {
+  margin: 20px 0 14px;
+  font-size: clamp(34px,5vw,51px);
+  font-weight: 700;
+  color: #282039;
+  letter-spacing: -.8px;
+}
+#homePage .nexora-hero h1 span {
+  color: #7139c9;
+}
+#homePage .subtitle {
+  color: #81758f;
+  font-size: 17px;
+  margin-bottom: 34px;
+}
+#homePage .search {
+  max-width: 690px;
+  min-height: 68px;
+  padding: 8px 9px 8px 17px;
+  border: 1px solid #e6daf7;
+  border-radius: 20px;
+  box-shadow: 0 14px 40px #56318d12;
+}
+#homePage .search input { padding: 14px 16px; }
+#homePage .primary-button {
+  border-radius: 14px;
+  padding: 14px 30px;
+  background: linear-gradient(135deg,#8757d2,#6535b1);
+  box-shadow: 0 6px 16px #7139c933;
+}
+.hero-caption {
+  margin-top: 17px;
+  color: #a197ae;
+  font-size: 12px;
+}
+#homePage #searchResults {
+  max-width: 900px;
+}
+.nexora-features {
+  max-width: 1120px;
+  margin: 55px auto 80px;
+  padding: 0 22px;
+}
+.features-heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+.features-heading h2 {
+  color: #302541;
+  font-size: 27px;
+  margin: 12px 0 8px;
+}
+.features-heading p {
+  color: #8b8099;
+  font-size: 14px;
+  margin: 0;
+}
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 20px;
+}
+.feature-card {
+  min-width: 0;
+  min-height: 245px;
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: right;
+  text-decoration: none;
+  color: #302541;
+  font: inherit;
+  border: 1px solid #eee7f6;
+  border-radius: 22px;
+  background: linear-gradient(145deg,#fff,#faf7ff);
+  box-shadow: 0 12px 35px #39205d0b;
+  transition: transform .2s,border-color .2s,box-shadow .2s;
+  cursor: pointer;
+}
+.feature-card:hover {
+  transform: translateY(-5px);
+  border-color: #d5c1f2;
+  box-shadow: 0 18px 40px #39205d14;
+}
+.feature-icon {
+  width: 49px;
+  height: 49px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  color: white;
+  font-size: 27px;
+  background: linear-gradient(145deg,#a982ef,#7139c9);
+  margin-bottom: 20px;
+}
+.feature-label {
+  color: #9876c4;
+  font-size: 10px;
+  letter-spacing: 1.8px;
+  margin-bottom: 9px;
+}
+.feature-card strong {
+  font-size: 19px;
+  margin-bottom: 9px;
+  color: #392b4d;
+}
+.feature-description {
+  color: #81758f;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.feature-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  color: #7139c9;
+  font-size: 13px;
+  font-weight: bold;
+  margin-top: auto;
+  padding-top: 20px;
+}
+.feature-action b { font-size: 20px; }
+#homePage footer {
+  padding: 25px 15px;
+  text-align: center;
+  color: #a096ad;
+  font-size: 12px;
+  border-top: 1px solid #eee8f7;
+  background: #fff;
+}
+@media(max-width:750px) {
+  .nexora-header { padding: 15px 5%; flex-wrap: wrap; }
+  .nexora-nav { order: 3; width: 100%; justify-content: center; gap: 22px; }
+  .nexora-header .header-note { font-size: 9px; }
+  #homePage .nexora-hero { padding: 65px 17px 35px; }
+  #homePage .nexora-hero h1 { font-size: 34px; }
+  .feature-grid { grid-template-columns: 1fr; gap: 14px; }
+  .feature-card { min-height: 215px; }
+  .nexora-features { margin-top: 38px; }
+}
+/* NEXORA HERO VISUALS */
+#homePage .nexora-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 510px;
+}
+
+#homePage .hero-visual {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+#homePage .hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+#homePage .hero-robot {
+  position: absolute;
+  width: 205px;
+  height: 205px;
+  object-fit: contain;
+  right: 7%;
+  bottom: 5px;
+  mix-blend-mode: multiply;
+}
+
+#homePage .hero-flower {
+  position: absolute;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+#homePage .hero-flower-left {
+  width: 175px;
+  height: 175px;
+  left: 7%;
+  bottom: 15px;
+}
+
+#homePage .hero-flower-right {
+  width: 115px;
+  height: 115px;
+  right: 27%;
+  top: 25px;
+}
+
+@media (max-width: 700px) {
+  #homePage .nexora-hero {
+    min-height: 480px;
+  }
+
+  #homePage .hero-robot {
+    width: 125px;
+    height: 125px;
+    right: 2%;
+    bottom: 0;
+  }
+
+  #homePage .hero-flower-left {
+    width: 105px;
+    height: 105px;
+    left: 0;
+    bottom: 0;
+  }
+
+  #homePage .hero-flower-right {
+    width: 75px;
+    height: 75px;
+    right: 5%;
+    top: 5px;
+  }
+}
 </style>
 </head>
 <body>
-<header>
+<header class="nexora-header">
   <div class="logo">NEXORA</div>
-  <div class="header-note">Smart Search & AI</div>
+  <nav class="nexora-nav">
+    <a href="#homePage">الرئيسية</a>
+    <a href="#searchForm">البحث</a>
+    <a href="#nexoraFeatures">خدمات NEXORA</a>
+  </nav>
+  <div class="header-note">SMART SEARCH & AI</div>
 </header>
 
 <main id="homePage">
-  <section class="hero">
+  <section class="hero nexora-hero">
+  <div class="hero-visual">
+    <img class="hero-flower hero-flower-left"
+         src="assets/home/nexora-flower.png" alt="">
+    <img class="hero-robot"
+         src="assets/home/nexora-robot.png" alt="NEXORA Robot">
+    <img class="hero-flower hero-flower-right"
+         src="assets/home/nexora-flower.png" alt="">
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">WELCOME TO NEXORA</div>
     <h1>اكتشف العالم مع <span>NEXORA</span></h1>
-    <p class="subtitle">عالم من المعرفة والذكاء في مكان واحد</p>
+    <p class="subtitle">ابحث اكتشف وأبدع في مساحة واحدة.</p>
+
     <form class="search" id="searchForm">
-      <input type="search" id="searchInput" placeholder="ابحث عن أي شيء..." required>
+      <input type="search" id="searchInput" placeholder="ما الذي تبحث عنه اليوم" required>
       <button class="primary-button" type="submit" id="searchButton">بحث</button>
     </form>
-  </section>
-
+    <div class="hero-caption">مساحة تجمع البحث والمحادثة والإبداع</div>
+  </div>
+</section>
   <section id="searchResults"></section>
 
-  <section class="assistant-launcher-wrap">
-    <button type="button" class="assistant-launcher" id="openAssistantButton">
-      <span class="launcher-icon">✦</span>
-      <span class="launcher-copy">
-        <strong>NEXORA AI · المساعد الذكي</strong>
-        <span>ابدأ محادثة ذكية واسأل عن أي موضوع، وتابع الحديث في مساحة خاصة بك.</span>
-      </span>
-      <span class="launcher-arrow">←</span>
-    </button>
+  <section class="nexora-features" id="nexoraFeatures">
+    <div class="features-heading">
+      <span>EXPLORE NEXORA</span>
+      <h2>اكتشف أدواتك</h2>
+      <p>كل ما تحتاجه بتجربة بسيطة وأنيقة.</p>
+    </div>
+
+    <div class="feature-grid">
+      <a class="feature-card search-feature" href="#searchForm">
+        <span class="feature-icon">⌕</span>
+        <span class="feature-label">01 · SEARCH</span>
+        <strong>البحث الذكي</strong>
+        <span class="feature-description">ابحث عن المعلومات واكتشف النتائج والمصادر.</span>
+        <span class="feature-action">ابدأ البحث <b>←</b></span>
+      </a>
+
+      <button type="button" class="feature-card" id="openStudioButton">
+        <span class="feature-icon">✧</span>
+        <span class="feature-label">02 · CREATIVE SPACE</span>
+        <strong>NEXORA Studio</strong>
+        <span class="feature-description">أنشئ الصور وعدلها من مساحة إبداعية واحدة.</span>
+        <span class="feature-action">افتح الاستوديو <b>←</b></span>
+      </button>
+
+      <button type="button" class="feature-card" id="openAssistantButton">
+        <span class="feature-icon">✦</span>
+        <span class="feature-label">03 · CONVERSATION</span>
+        <strong>NEXORA Assistant</strong>
+        <span class="feature-description">ابدأ محادثة واسأل عن المواضيع التي تهمك.</span>
+        <span class="feature-action">ابدأ المحادثة <b>←</b></span>
+      </button>
+    </div>
   </section>
 
-  <section class="studio-launcher-wrap">
-    <button type="button" class="assistant-launcher studio-launcher" id="openStudioButton">
-      <span class="launcher-icon">✧</span>
-      <span class="launcher-copy">
-        <strong>NEXORA STUDIO · استوديو الصور</strong>
-        <span>مساحة إبداعية لتوليد الصور وتعديلها عندما يتم ربط خدمة الصور.</span>
-      </span>
-      <span class="launcher-arrow">←</span>
-    </button>
-  </section>
-
-  <footer>© 2026 NEXORA - All Rights Reserved</footer>
+  <footer>© 2026 NEXORA · All Rights Reserved</footer>
 </main>
 <!-- Full chat page -->
 <section class="chat-page" id="nexoraChatPage" aria-label="محادثة NEXORA AI">
@@ -1064,6 +1360,7 @@ questionInput.addEventListener("keydown", function(event) {
 // =====================================
 // NEXORA AI - SEARCH + CHAT
 // =====================================
+
 async function askAssistant() {
   const question = questionInput.value.trim();
 
@@ -1134,13 +1431,11 @@ async function askAssistant() {
                   parsedUrl.protocol === "https:" ||
                   parsedUrl.protocol === "http:"
                 );
-
               } catch {
                 return false;
               }
             });
         }
-
       } else {
         console.warn("NEXORA Search Error:", searchData);
       }
@@ -1149,20 +1444,44 @@ async function askAssistant() {
       console.error("NEXORA Chat Search Error:", searchError);
     }
 
-    // الخطوة الثانية: إرسال السؤال والمصادر إلى الذكاء الاصطناعي
-    const response = await fetch(NEXORA_AI_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + SUPABASE_KEY
-      },
-      body: JSON.stringify({
-        message: question,
-        history: previousHistory,
-        searchResults: searchResults
-      })
-    });
+    // الخطوة الثانية: إرسال السؤال مع إعادة محاولة تلقائية
+    let response;
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        response = await fetch(NEXORA_AI_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY
+          },
+          body: JSON.stringify({
+            message: question,
+            history: previousHistory,
+            searchResults: searchResults
+          })
+        });
+
+      } catch (fetchError) {
+        if (attempt === 0) {
+          await new Promise(resolve => setTimeout(resolve, 1200));
+          continue;
+        }
+
+        throw fetchError;
+      }
+
+      if (
+        attempt === 0 &&
+        (response.status === 429 || response.status >= 500)
+      ) {
+        await new Promise(resolve => setTimeout(resolve, 1200));
+        continue;
+      }
+
+      break;
+    }
 
     const data = await response.json();
 
@@ -1198,7 +1517,7 @@ async function askAssistant() {
     waitingRow.remove();
 
     addChatMessage(
-      "عذراً، حدث خطأ أثناء الاتصال بالمساعد الذكي. يمكنك المحاولة مرة أخرى.",
+      "تعذر الاتصال بالمساعد حالياً. يرجى المحاولة مرة أخرى بعد قليل.",
       "status"
     );
 
@@ -1207,7 +1526,6 @@ async function askAssistant() {
     questionInput.focus();
   }
 }
-
 
 // =====================================
 // NEXORA STUDIO - IMAGE AI CONNECTION
