@@ -110,6 +110,18 @@ h1 span { color: var(--purple); }
 .launcher-copy span { color: #766b86; font-size: 14px; line-height: 1.7; }
 .launcher-arrow { color: var(--purple); font-size: 25px; }
 
+/* NEXORA WELCOME DESIGN */
+.assistant-welcome-page{display:none;position:fixed;inset:0;z-index:1100;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 35%,#f5efff,#e9def9 55%,#ded0f1);direction:rtl}
+.assistant-welcome-page.is-open{display:flex}
+.assistant-welcome-card{width:min(100%,510px);padding:32px 28px;text-align:center;border:1px solid #fff;border-radius:30px;background:linear-gradient(145deg,#fff,#f8f3ff);box-shadow:0 24px 70px #49306d24}
+.assistant-welcome-robot{width:210px;height:235px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle,#eee3ff,#f8f4ff 72%);overflow:hidden}
+.assistant-welcome-robot img{width:100%;height:100%;object-fit:contain}
+.assistant-welcome-brand{color:#7041b4;font-size:17px;font-weight:800;margin-bottom:16px}
+.assistant-welcome-card h1{color:#302342;font-size:25px;margin:0 0 10px}
+.assistant-welcome-card p{color:#766b86;line-height:1.8;margin:0 0 25px}
+.assistant-start-button{width:100%;border:0;border-radius:15px;padding:15px 20px;color:white;font-size:16px;font-weight:700;background:linear-gradient(120deg,#895bd0,#6035a5);cursor:pointer}
+.assistant-back-button{display:block;margin:15px auto 0;border:0;background:transparent;color:#766b86;cursor:pointer;padding:8px 12px}
+@media(max-width:520px){.assistant-welcome-card{padding:25px 19px}.assistant-welcome-robot{width:180px;height:205px}.assistant-welcome-card h1{font-size:22px}}
 /* Full-screen chat experience */
 .chat-page {
   display: none; position: fixed; inset: 0; z-index: 1000;
@@ -247,6 +259,68 @@ footer { text-align: center; padding: 35px; color: #999; }
   .chat-welcome h1 { font-size: 25px; }
 }
 
+
+/* NEXORA ASSISTANT MASCOT */
+.chat-workspace {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  padding: 16px;
+}
+
+.chat-workspace .chat-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.assistant-mascot-panel {
+  flex: 0 0 240px;
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px 8px;
+}
+
+.assistant-mascot-image {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  max-height: 390px;
+  object-fit: contain;
+  border-radius: 22px;
+}
+
+.assistant-mascot-name {
+  color: #e5d6ff;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: .3px;
+}
+
+@media (max-width: 900px) {
+  .assistant-mascot-panel {
+    flex-basis: 190px;
+    width: 190px;
+  }
+  .assistant-mascot-image {
+    max-width: 190px;
+  }
+}
+
+@media (max-width: 700px) {
+  .chat-workspace {
+    padding: 0;
+  }
+  .assistant-mascot-panel {
+    display: none;
+  }
+}
 /* NEXORA STUDIO - نفس ألوان المساعد */
 .studio-launcher-wrap { max-width:850px; margin:-42px auto 70px; padding:0 15px; }
 .studio-launcher { width:100%; text-align:right; display:flex; align-items:center; gap:18px; padding:23px; border-radius:22px; border:1px solid #e8def8; color:var(--ink); background:linear-gradient(115deg,#fff 0%,#f8f3ff 55%,#eee4ff 100%); box-shadow:0 14px 40px #54279b12; transition:.2s ease; }
@@ -462,7 +536,105 @@ body {
   margin-top: auto;
   padding-top: 20px;
 }
+
 .feature-action b { font-size: 20px; }
+/* NEXORA HORIZONTAL ASSISTANT CARD */
+.assistant-feature-card {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 250px;
+  padding: 24px 38px;
+  display: flex;
+  flex-direction: row;
+  direction: rtl;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  text-align: right;
+  font: inherit;
+  color: #302541;
+  border: 1px solid #e5d8f5;
+  border-radius: 26px;
+  background: linear-gradient(110deg,#eee4ff,#faf7ff 48%,#fff);
+  box-shadow: 0 14px 38px #39205d12;
+  cursor: pointer;
+  transition: transform .2s,box-shadow .2s;
+}
+.assistant-feature-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 19px 42px #39205d1c;
+}
+.assistant-feature-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.assistant-feature-label {
+  color: #8960bd;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 800;
+}
+.assistant-feature-copy strong {
+  color: #392b4d;
+  font-size: 25px;
+}
+.assistant-feature-description {
+  color: #786b89;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.assistant-feature-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: #70539a;
+  font-size: 12px;
+}
+.assistant-feature-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+  padding: 12px 22px;
+  border-radius: 13px;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  background: linear-gradient(120deg,#895bd0,#6035a5);
+}
+.assistant-feature-visual {
+  flex: 0 0 210px;
+  height: 205px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.assistant-feature-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@media(max-width:650px) {
+  .assistant-feature-card {
+    padding: 18px;
+    gap: 8px;
+    min-height: 190px;
+  }
+  .assistant-feature-visual {
+    flex-basis: 115px;
+    height: 150px;
+  }
+  .assistant-feature-copy strong {
+    font-size: 19px;
+  }
+  .assistant-feature-points {
+    gap: 7px;
+    font-size: 10px;
+  }
+}
 #homePage footer {
   padding: 25px 15px;
   text-align: center;
@@ -506,7 +678,7 @@ body {
   height: 205px;
   object-fit: contain;
   right: 7%;
-  bottom: 5px;
+  bottom: 5px;ب
   mix-blend-mode: multiply;
 }
 
@@ -609,27 +781,50 @@ body {
         <span class="feature-description">ابحث عن المعلومات واكتشف النتائج والمصادر.</span>
         <span class="feature-action">ابدأ البحث <b>←</b></span>
       </a>
+</button>
 
       <button type="button" class="feature-card" id="openStudioButton">
         <span class="feature-icon">✧</span>
         <span class="feature-label">02 · CREATIVE SPACE</span>
         <strong>NEXORA Studio</strong>
-        <span class="feature-description">أنشئ الصور وعدلها من مساحة إبداعية واحدة.</span>
-        <span class="feature-action">افتح الاستوديو <b>←</b></span>
-      </button>
 
-      <button type="button" class="feature-card" id="openAssistantButton">
-        <span class="feature-icon">✦</span>
-        <span class="feature-label">03 · CONVERSATION</span>
-        <strong>NEXORA Assistant</strong>
-        <span class="feature-description">ابدأ محادثة واسأل عن المواضيع التي تهمك.</span>
-        <span class="feature-action">ابدأ المحادثة <b>←</b></span>
-      </button>
+        <span class="feature-description">أنشئ الصور وعدلها من مساحة إبداعية واحدة.</span> 
+
+        <span class="feature-action">افتح الاستوديو <b>←</b></span>
+    </button>
+<button type="button" class="assistant-feature-card" id="openAssistantButton">
+  <span class="assistant-feature-copy">
+    <span class="assistant-feature-label">NEXORA INTELLIGENCE</span>
+    <strong>NEXORA Assistant</strong>
+    <span class="assistant-feature-description">مساعدك الذكي للحوار وفهم الأسئلة واكتشاف الأفكار.</span>
+    <span class="assistant-feature-points">
+      <span>✦ فهم أعمق</span>
+      <span>⌕ بحث ذكي</span>
+      <span>◈ حوار متواصل</span>
+    </span>
+    <span class="assistant-feature-action">ابدأ المحادثة <b>←</b></span>
+  </span>
+  <span class="assistant-feature-visual">
+    <img src="assets/assistant/nexora-assistant.png" alt="NEXORA Assistant">
+  </span>
+</button>
+      
     </div>
   </section>
 
   <footer>© 2026 NEXORA · All Rights Reserved</footer>
 </main>
+<!-- NEXORA ASSISTANT WELCOME -->
+<section class="assistant-welcome-page" id="assistantWelcomePage">
+<div class="assistant-welcome-card">
+<div class="assistant-welcome-robot"><img src="assets/assistant/nexora-assistant.png" alt="NEXORA Assistant"></div>
+<div class="assistant-welcome-brand">NEXORA Assistant</div>
+<h1>أهلا بك في عالم NEXORA</h1>
+<p>مساحة ذكية للحوار المعرفة واكتشاف الأفكار.</p>
+<button type="button" class="assistant-start-button" id="startAssistantChatButton">ابدأ المحادثة</button>
+<button type="button" class="assistant-back-button" id="backFromWelcomeButton">العودة إلى الرئيسية</button>
+</div>
+</section>
 <!-- Full chat page -->
 <section class="chat-page" id="nexoraChatPage" aria-label="محادثة NEXORA AI">
   <aside class="chat-sidebar" id="chatSidebar">
@@ -647,6 +842,7 @@ body {
   </aside>
   <div class="chat-overlay" id="chatOverlay"></div>
 
+<div class="chat-workspace">
   <main class="chat-main">
     <div class="chat-topbar">
       <div class="chat-top-title">NEXORA AI</div>
@@ -677,6 +873,7 @@ body {
       </div>
     </div>
   </main>
+  </div>
 </section>
 
 <!-- NEXORA STUDIO -->
@@ -759,6 +956,7 @@ const NEXORA_AI_URL = "https://zzktoyvfvlulizbkxeeo.supabase.co/functions/v1/nex
 // =====================================
 const homePage = document.getElementById("homePage");
 const chatPage = document.getElementById("nexoraChatPage");
+const welcomePage = document.getElementById("assistantWelcomePage");
 const chatContent = document.getElementById("chatContent");
 const chatWindow = document.getElementById("chatWindow");
 const chatWelcome = document.getElementById("chatWelcome");
@@ -774,6 +972,7 @@ function openAssistant() {
   closeMobileSidebar();
   questionInput.focus();
 }
+
 function closeAssistant() {
   chatPage.classList.remove("is-open");
   document.body.style.overflow = "";
@@ -783,7 +982,6 @@ function closeAssistant() {
 document.getElementById("openAssistantButton").addEventListener("click", openAssistant);
 document.getElementById("closeAssistantButton").addEventListener("click", closeAssistant);
 document.getElementById("backToSearchButton").addEventListener("click", closeAssistant);
-
 function closeMobileSidebar() {
   chatPage.classList.remove("sidebar-open");
 }
