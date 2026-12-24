@@ -221,7 +221,29 @@ h1 span { color: var(--purple); }
   background: linear-gradient(145deg, #a77bec, #7139c9); color: #fff;
   font-size: 20px; display: grid; place-items: center;
 }
+
 .chat-send:disabled { opacity: .5; cursor: wait; }
+.chat-voice {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #66527f;
+  border-radius: 12px;
+  background: #30263e;
+  color: #d9c3f5;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.chat-voice:hover {
+  background: #443354;
+  border-color: #a982ef;
+  transform: translateY(-1px);
+}
+
 .composer-note { text-align: center; color: #776d84; font-size: 11px; margin-top: 10px; }
 .mobile-sidebar-toggle { display: none; }
 .chat-overlay { display: none; }
@@ -1027,25 +1049,28 @@ body {
     border-radius: 12px;
   }
 }
-
-/* NEXORA chat image attachments */
+/* NEXORA elegant image button */
 .chat-attach-button {
-  flex: 0 0 43px;
-  width: 43px;
-  height: 43px;
-  border: 1px solid #514064;
-  border-radius: 14px;
-  background: #352a45;
-  color: #d8c4f4;
-  font-size: 21px;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #66527f;
+  border-radius: 12px;
+  background: #30263e;
+  color: #d9c3f5;
+  font-size: 18px;
   display: grid;
   place-items: center;
   cursor: pointer;
+  transition: .2s ease;
 }
+
 .chat-attach-button:hover {
-  background: #49365f;
-  border-color: #9b76d5;
+  background: #443354;
+  border-color: #a982ef;
+  transform: translateY(-1px);
 }
+
 .chat-attachment-preview {
   display: flex;
   flex-wrap: wrap;
@@ -1053,29 +1078,33 @@ body {
   max-width: 820px;
   margin: 0 auto 10px;
 }
+
 .chat-attachment-preview[hidden] {
   display: none;
 }
+
 .chat-attachment-item {
   position: relative;
-  width: 76px;
-  height: 76px;
-  border: 1px solid #514064;
-  border-radius: 12px;
+  width: 58px;
+  height: 58px;
+  border: 1px solid #66527f;
+  border-radius: 10px;
   overflow: hidden;
   background: #292238;
 }
+
 .chat-attachment-item img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
+
 .chat-attachment-remove {
   position: absolute;
   top: 3px;
   right: 3px;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border: 0;
   border-radius: 50%;
   background: #241a30;
@@ -1222,10 +1251,19 @@ body {
         <div id="chatAttachmentPreview" class="chat-attachment-preview" hidden></div>
         <form id="chatForm" class="chat-form">
           <input type="file" id="chatImageInput" accept="image/*" multiple hidden>
-          <button type="button" class="chat-attach-button" id="chatAttachButton" aria-label="Attach image" title="Attach image">&#128206;</button>
           <textarea id="question" placeholder="اكتب رسالتك إلى NEXORA..." autocomplete="off" maxlength="10000" rows="1"></textarea>
-          <button type="submit" class="chat-send" id="chatSendButton" aria-label="إرسال">↑</button>
-        </form>
+<button type="button" class="chat-attach-button" id="chatAttachButton" aria-label="Attach image" title="إرفاق صورة">
+<svg viewBox="0 0 24 24" width="20" height="20"
+     fill="none" stroke="currentColor"
+     stroke-width="1.7" stroke-linecap="round"
+     stroke-linejoin="round">
+  <rect x="3" y="3" width="18" height="18" rx="3"/>
+  <circle cx="8.5" cy="8.5" r="1.5"/>
+  <path d="M21 15l-5-5L5 21"/>
+  <path d="M19 2v6M16 5h6"/>
+</svg></button>          <button type="button" class="chat-voice" id="chatVoiceButton" title="تحدث مع NEXORA" aria-label="التحدث">🎙</button>
+<button type="button" class="chat-voice" id="chatStopVoiceButton" title="إيقاف الصوت" aria-label="إيقاف الصوت">■</button>
+<button type="submit" class="chat-send" id="chatSendButton" aria-label="إرسال">↑</button>        </form>
         <div class="composer-note">قد يخطئ NEXORA أحياناً، لذا يُفضّل التحقق من المعلومات المهمة.</div>
       </div>
     </div>
@@ -1320,6 +1358,8 @@ const chatWelcome = document.getElementById("chatWelcome");
 const questionInput = document.getElementById("question");
 const chatForm = document.getElementById("chatForm");
 const chatSendButton = document.getElementById("chatSendButton");
+const chatVoiceButton = document.getElementById("chatVoiceButton");
+const chatStopVoiceButton = document.getElementById("chatStopVoiceButton");
 const chatImageInput = document.getElementById("chatImageInput");
 const chatAttachButton = document.getElementById("chatAttachButton");
 const chatAttachmentPreview = document.getElementById("chatAttachmentPreview");
@@ -2006,6 +2046,96 @@ function chatImageToBase64(file) {
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(file);
   });
+
+}
+// NEXORA VOICE SYSTEM
+function speakNexoraAnswer(text) {
+  if (!("speechSynthesis" in window) || !text) return;
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+
+  utterance.lang = /[\u0600-\u06FF]/.test(text)
+    ? "ar"
+    : /[ğüşöçıİĞÜŞÖÇ]/.test(text)
+      ? "tr-TR"
+      : "en-US";
+
+  utterance.rate = 1;
+  utterance.pitch = 1;
+
+  if (chatStopVoiceButton) {
+    chatStopVoiceButton.style.display = "none";
+  }
+
+  utterance.onstart = function() {
+    if (chatStopVoiceButton) {
+      chatStopVoiceButton.style.display = "grid";
+    }
+  };
+
+  utterance.onend = function() {
+    if (chatStopVoiceButton) {
+      chatStopVoiceButton.style.display = "none";
+    }
+  };
+
+  utterance.onerror = function() {
+    if (chatStopVoiceButton) {
+      chatStopVoiceButton.style.display = "none";
+    }
+  };
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function stopNexoraVoice() {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+
+  if (chatStopVoiceButton) {
+    chatStopVoiceButton.style.display = "none";
+  }
+}
+
+if (chatStopVoiceButton) {
+  chatStopVoiceButton.style.display = "none";
+  chatStopVoiceButton.addEventListener("click", stopNexoraVoice);
+}
+const NexoraSpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (NexoraSpeechRecognition && chatVoiceButton) {
+  const recognition = new NexoraSpeechRecognition();
+
+  recognition.continuous = false;
+  recognition.interimResults = false;
+chatVoiceButton.addEventListener("click", function() {
+   recognition.start();
+  });
+  recognition.onstart = function() {
+    chatVoiceButton.textContent = "🔴";
+  };
+
+  recognition.onresult = function(event) {
+    questionInput.value = event.results[0][0].transcript;
+    chatForm.requestSubmit();
+  };
+
+  recognition.onend = function() {
+    chatVoiceButton.textContent = "🎙";
+  };
+
+  recognition.onerror = function() {
+    chatVoiceButton.textContent = "🎙";
+  };
+
+} else if (chatVoiceButton) {
+  chatVoiceButton.addEventListener("click", function() {
+    alert("التعرف على الصوت غير مدعوم في هذا المتصفح.");
+  });
 }
 async function askAssistant() {
   const question = questionInput.value.trim();
@@ -2159,7 +2289,8 @@ let response;
       data.answer || "لم تصل إجابة من المساعد.";
 
     addChatMessage(answerText, "ai");
-
+addChatMessage(answerText, "ai");
+speakNexoraAnswer(answerText);
     conversation.history.push(
       {
         role: "user",
