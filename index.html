@@ -1262,8 +1262,8 @@ body {
   <path d="M21 15l-5-5L5 21"/>
   <path d="M19 2v6M16 5h6"/>
 </svg></button>          <button type="button" class="chat-voice" id="chatVoiceButton" title="تحدث مع NEXORA" aria-label="التحدث">🎙</button>
-<button type="button" class="chat-voice" id="chatStopVoiceButton" title="إيقاف الصوت" aria-label="إيقاف الصوت">■</button>
-<button type="submit" class="chat-send" id="chatSendButton" aria-label="إرسال">↑</button>        </form>
+<button type="button" class="chat-voice" id="chatSpeakButton" title="استمع للرد" aria-label="تشغيل صوت الرد">🔊</button>
+<button type="button" class="chat-voice" id="chatStopVoiceButton" title="إيقاف الصوت" aria-label="إيقاف الصوت">■</button><button type="submit" class="chat-send" id="chatSendButton" aria-label="إرسال">↑</button>        </form>
         <div class="composer-note">قد يخطئ NEXORA أحياناً، لذا يُفضّل التحقق من المعلومات المهمة.</div>
       </div>
     </div>
@@ -1360,6 +1360,8 @@ const chatForm = document.getElementById("chatForm");
 const chatSendButton = document.getElementById("chatSendButton");
 const chatVoiceButton = document.getElementById("chatVoiceButton");
 const chatStopVoiceButton = document.getElementById("chatStopVoiceButton");
+const chatSpeakButton = document.getElementById("chatSpeakButton");
+let lastNexoraAnswer = "";
 const chatImageInput = document.getElementById("chatImageInput");
 const chatAttachButton = document.getElementById("chatAttachButton");
 const chatAttachmentPreview = document.getElementById("chatAttachmentPreview");
@@ -2104,6 +2106,13 @@ if (chatStopVoiceButton) {
   chatStopVoiceButton.style.display = "none";
   chatStopVoiceButton.addEventListener("click", stopNexoraVoice);
 }
+if (chatSpeakButton) {
+  chatSpeakButton.addEventListener("click", function() {
+    if (lastNexoraAnswer) {
+      speakNexoraAnswer(lastNexoraAnswer);
+    }
+  });
+}
 const NexoraSpeechRecognition =
   window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -2289,18 +2298,19 @@ let response;
       data.answer || "لم تصل إجابة من المساعد.";
 
     addChatMessage(answerText, "ai");
-addChatMessage(answerText, "ai");
-speakNexoraAnswer(answerText);
-    conversation.history.push(
-      {
-        role: "user",
-        text: question
-      },
-      {
-        role: "model",
-        text: answerText
-      }
-    );
+    lastNexoraAnswer = answerText;
+
+    
+conversation.history.push(
+  {
+    role: "user",
+    text: question
+  },
+  {
+    role: "model",
+    text: answerText
+  }
+);
     saveConversations();
 
     chatAttachedImages = [];
