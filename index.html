@@ -1759,7 +1759,6 @@ await saveSearch(query, data.results || []);
 // CHAT CONVERSATIONS
 // =====================================
 const STORAGE_KEY = "nexora_conversations_v1";
-
 let conversations = [];
 let activeConversationId = null;
 let isChatBusy = false;
@@ -1773,13 +1772,22 @@ function loadConversations() {
       conversations = [];
     }
 
+    conversations.forEach(conversation => {
+      conversation.summary = conversation.summary || "";
+    });
+
+    if (conversations.length > 0) {
+      activeConversationId = conversations[0].id;
+    } else {
+      createConversation();
+    }
+
   } catch (error) {
     console.error("NEXORA Storage Error:", error);
     conversations = [];
+    createConversation();
   }
 
-
-  createConversation();
   renderConversationList();
   renderActiveConversation();
 }
@@ -1788,7 +1796,6 @@ function saveConversations() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
     renderConversationList();
-
   } catch (error) {
     console.error("NEXORA Save Conversations Error:", error);
   }
@@ -1799,6 +1806,7 @@ function createConversation() {
     id: Date.now().toString(),
     title: "محادثة جديدة",
     history: [],
+    summary: "",
     createdAt: new Date().toISOString()
   };
 
@@ -1806,7 +1814,6 @@ function createConversation() {
   activeConversationId = conversation.id;
 
   saveConversations();
-
   renderActiveConversation();
 
   return conversation;
@@ -1815,7 +1822,6 @@ function createConversation() {
 function getActiveConversation() {
   return conversations.find(item => item.id === activeConversationId);
 }
-
 function updateConversationTitle(question) {
   const conversation = getActiveConversation();
 
@@ -2255,13 +2261,13 @@ let response;
             "apikey": SUPABASE_KEY,
             "Authorization": "Bearer " + SUPABASE_KEY
           },
-          body: JSON.stringify({
+       body: JSON.stringify({
   message: question,
   images: imageData,
   history: previousHistory,
+  summary: conversation.summary || "",
   searchResults: searchResults
-})
-
+}) 
         });
 
       } catch (fetchError) {
@@ -2311,6 +2317,9 @@ conversation.history.push(
     text: answerText
   }
 );
+if (typeof data.summary === "string") {
+  conversation.summary = data.summary.slice(0, 3000);
+}
     saveConversations();
 
     chatAttachedImages = [];
