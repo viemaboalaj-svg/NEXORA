@@ -1368,14 +1368,16 @@ const chatAttachmentPreview = document.getElementById("chatAttachmentPreview");
 let chatAttachedImages = [];
 const clearChatButton = document.getElementById("clearChatButton");
 const conversationList = document.getElementById("conversationList");
-
 function openAssistant() {
+  if (!chatPage.classList.contains("is-open")) {
+    createConversation();
+  }
+
   chatPage.classList.add("is-open");
   document.body.style.overflow = "hidden";
   closeMobileSidebar();
   questionInput.focus();
 }
-
 function closeAssistant() {
   chatPage.classList.remove("is-open");
   document.body.style.overflow = "";
@@ -1762,7 +1764,6 @@ const STORAGE_KEY = "nexora_conversations_v1";
 let conversations = [];
 let activeConversationId = null;
 let isChatBusy = false;
-
 function loadConversations() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -1776,22 +1777,17 @@ function loadConversations() {
       conversation.summary = conversation.summary || "";
     });
 
-    if (conversations.length > 0) {
-      activeConversationId = conversations[0].id;
-    } else {
-      createConversation();
-    }
+    activeConversationId = null;
 
   } catch (error) {
     console.error("NEXORA Storage Error:", error);
     conversations = [];
-    createConversation();
+    activeConversationId = null;
   }
 
   renderConversationList();
   renderActiveConversation();
 }
-
 function saveConversations() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
